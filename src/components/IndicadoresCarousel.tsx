@@ -24,7 +24,7 @@ export function IndicadoresCarousel() {
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const { label, value, detail, Icon, accent } = indicadores[atual];
+  const { label, value, detail, Icon, accent } = indicadores[atual] ?? indicadores[0]!;
 
   return (
     <section

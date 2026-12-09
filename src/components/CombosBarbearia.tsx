@@ -17,7 +17,7 @@ export function CombosCard({
 }: {
   conteudo?: Personalizacao;
   selecionado?: string;
-  onEscolher?: (rotulo: string) => void;
+  onEscolher?: ((rotulo: string) => void) | undefined;
 }) {
   const [aberto, setAberto] = useState<number | null>(null);
   if (conteudo.combos.length === 0) return null;

@@ -1,0 +1,254 @@
+import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { CalendarDays, Clock3, Crown, PanelRightClose, PanelRightOpen, Users, X } from "lucide-react";
+import wakoImg from "@/assets/wako.png";
+import { useFinanceiro } from "@/hooks/use-financeiro";
+import { useDashboard } from "@/hooks/use-dashboard";
+import { usePlanejamentos } from "@/lib/planejamentos";
+import { formatBRL } from "@/lib/financeiro";
+import { diaSaoPaulo, horaReserva } from "@/lib/fila-horarios";
+import { diaDe } from "@/lib/periodos";
+import { Lancamentos } from "@/components/Lancamentos";
+import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
+import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
+import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
+import { getBotReply, navigation, type ChatMessage } from "@/components/AppShell";
+
+/** true só no navegador e quando a largura bate com a media query. */
+export function useMidia(query: string) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    const m = window.matchMedia(query);
+    const atualizar = () => setOk(m.matches);
+    atualizar();
+    m.addEventListener("change", atualizar);
+    return () => m.removeEventListener("change", atualizar);
+  }, [query]);
+  return ok;
+}
+
+class Seguro extends Component<{ fallback: ReactNode; children: ReactNode }, { erro: boolean }> {
+  override state = { erro: false };
+  static getDerivedStateFromError() { return { erro: true }; }
+  override render() { return this.state.erro ? this.props.fallback : this.props.children; }
+}
+
+function ComAgenda({ render }: { render: (agenda?: ReturnType<typeof useDashboard>) => ReactNode }) {
+  const fallback = render(undefined);
+  return <Seguro fallback={fallback}><Suspense fallback={fallback}><ComAgendaInterno render={render} /></Suspense></Seguro>;
+}
+function ComAgendaInterno({ render }: { render: (agenda?: ReturnType<typeof useDashboard>) => ReactNode }) {
+  return <>{render(useDashboard())}</>;
+}
+
+const mensagemInicial: ChatMessage = { from: "bot", text: "Olá, Vanio! Posso ajudar com **métricas, ganhos, perdas, estoque e agenda**. O que você quer saber?" };
+
+function Perfil({ financeiro, compacto = false }: { financeiro: ReturnType<typeof useFinanceiro>; compacto?: boolean }) {
+  const { itens } = usePlanejamentos();
+  const meta = itens.reduce((t, p) => t + p.meta, 0);
+  const guardado = itens.reduce((t, p) => t + p.guardado, 0);
+  const pct = meta > 0 ? Math.min(100, Math.round((guardado / meta) * 100)) : 0;
+  if (compacto) return <div className="bg-gradient-brand flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold text-primary-foreground" aria-label="Vanio Black">VB</div>;
+  return (
+    <section className="rounded-lg border border-border bg-card p-4 shadow-soft">
+      <div className="flex items-center gap-3">
+        <div className="bg-gradient-brand flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-primary-foreground">VB</div>
+        <div className="min-w-0"><p className="truncate text-sm font-semibold">Vanio Black</p><p className="text-xs text-muted-foreground">Barbeiro</p></div>
+      </div>
+      <p className="mt-4 text-xs text-muted-foreground">Saldo total</p>
+      <p className="text-2xl font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</p>
+      {meta > 0 && (
+        <div className="mt-3">
+          <div className="flex justify-between text-xs text-muted-foreground"><span>Metas</span><span>{pct}%</span></div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Progresso das metas" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
+            <div className="bg-gradient-brand h-full rounded-full" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ChatWako({ messages, onSend }: { messages: ChatMessage[]; onSend: (t: string) => void }) {
+  return (
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-soft" aria-label="Chat do Wako">
+      <div className="bg-gradient-brand flex items-center gap-3 px-4 py-3 text-primary-foreground">
+        <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border-2 border-[#e8e8e8]/90 bg-black">
+          <img src={wakoImg} alt="Wako" draggable={false} className="h-full w-full scale-[1.08] object-cover object-[50%_30%]" />
+        </div>
+        <div><p className="text-sm font-semibold">Wako</p><p className="text-xs opacity-80">Assistente pessoal</p></div>
+      </div>
+      <Conversation className="min-h-0 flex-1">
+        <ConversationContent className="gap-3 p-4">
+          {messages.map((m, i) => (
+            <Message key={`${m.from}-${i}`} from={m.from === "bot" ? "assistant" : "user"}>
+              <MessageContent className={m.pro ? "w-full rounded-lg border border-pro-border bg-pro px-3.5 py-3 text-pro-foreground" : m.from === "user" ? "bg-gradient-brand rounded-2xl px-3.5 py-2 text-primary-foreground" : "px-0 py-1"}>
+                {m.pro && <div className="mb-1.5 flex items-center gap-2 text-xs font-semibold uppercase"><Crown size={15} aria-hidden="true" /> Recurso Pro</div>}
+                <MessageResponse>{m.text}</MessageResponse>
+              </MessageContent>
+            </Message>
+          ))}
+        </ConversationContent>
+        <ConversationScrollButton aria-label="Ir para a mensagem mais recente" />
+      </Conversation>
+      <div className="border-t border-border p-3">
+        <PromptInput onSubmit={({ text }) => onSend(text)} className="border-border bg-background/60">
+          <PromptInputTextarea placeholder="Pergunte sobre sua barbearia..." className="min-h-12 py-2.5" />
+          <PromptInputFooter className="justify-end py-2">
+            <PromptInputSubmit aria-label="Enviar mensagem" className="bg-gradient-brand rounded-full text-primary-foreground" />
+          </PromptInputFooter>
+        </PromptInput>
+      </div>
+    </section>
+  );
+}
+
+function ContratarPlano() {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div>
+      <button type="button" onClick={() => setAberto((v) => !v)} className="flex h-12 w-full items-center rounded-lg border border-pro-border bg-pro/70 px-4 text-sm font-semibold text-pro-foreground transition active:scale-[0.97]">
+        <Crown size={19} className="mr-3" aria-hidden="true" /> Contratar plano
+        <span className="ml-auto rounded-full bg-pro-foreground/15 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">Pro</span>
+      </button>
+      {aberto && <p className="mt-2 rounded-lg border border-pro-border/60 bg-pro/50 px-3.5 py-2.5 text-xs text-pro-foreground">A conexão com o WhatsApp está disponível apenas no plano Pro.</p>}
+    </div>
+  );
+}
+
+function VisaoGeral({ agenda, financeiro }: { agenda: ReturnType<typeof useDashboard> | undefined; financeiro: ReturnType<typeof useFinanceiro> }) {
+  const [periodo, setPeriodo] = useState<"dia" | "mes">("dia");
+  const hoje = diaSaoPaulo();
+  const atendidos = financeiro.lancamentos.filter((l) => {
+    if (l.tipo !== "entrada") return false;
+    const d = diaDe(l.criadoEm);
+    return periodo === "dia" ? d === hoje : d.slice(0, 7) === hoje.slice(0, 7);
+  }).length;
+  const proximos = agenda ? agenda.agenda.filter((a) => a.agendado_em).slice(0, 3) : [];
+  const card = "min-w-0 rounded-lg border border-border bg-card p-4 shadow-soft";
+  return (
+    <section aria-label="Visão geral" className="grid grid-cols-3 gap-3">
+      <article className={card}>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays size={15} /> Agendamentos</div>
+        <p className="mt-2 text-2xl font-semibold">{agenda ? agenda.agenda.length : "—"}</p>
+        <p className="text-xs text-muted-foreground">{agenda ? `${agenda.agendamentosHoje} horários hoje` : "—"}</p>
+      </article>
+      <article className={card}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex min-w-0 items-center gap-2 truncate text-xs text-muted-foreground"><Users size={15} className="shrink-0" /> Clientes atendidos</span>
+          <div role="tablist" aria-label="Período" className="grid shrink-0 grid-cols-2 gap-1 rounded-full bg-secondary p-0.5">
+            {(["dia", "mes"] as const).map((p) => (
+              <button key={p} type="button" role="tab" aria-selected={periodo === p} onClick={() => setPeriodo(p)} className={`h-6 rounded-full px-2 text-[11px] font-medium ${periodo === p ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>{p === "dia" ? "Dia" : "Mês"}</button>
+            ))}
+          </div>
+        </div>
+        <p className="mt-2 text-2xl font-semibold">{financeiro.pronto ? atendidos : "—"}</p>
+        <p className="text-xs text-muted-foreground">{periodo === "dia" ? "Hoje" : "Neste mês"}</p>
+      </article>
+      <article className={card}>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground"><Clock3 size={15} /> Próximos horários</div>
+        {proximos.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">Sem horários reservados</p> : (
+          <ul className="mt-2 space-y-1">
+            {proximos.map((a) => <li key={a.id} className="flex gap-2 text-sm"><strong className="tabular-nums">{a.agendado_em ? horaReserva(a.agendado_em) : ""}</strong><span className="truncate text-muted-foreground">{a.nome}</span></li>)}
+          </ul>
+        )}
+      </article>
+    </section>
+  );
+}
+
+function AcessoRapido() {
+  return (
+    <nav aria-label="Acesso rápido" className="flex gap-1.5 overflow-x-auto rounded-full border border-border bg-card p-1.5 shadow-soft">
+      {navigation.map((item) => (
+        <Link key={item.to} to={item.to} className="flex h-9 shrink-0 items-center gap-2 rounded-full px-3 text-xs font-medium whitespace-nowrap transition"
+          activeProps={{ className: "bg-gradient-brand text-primary-foreground shadow-glow" }}
+          inactiveProps={{ className: "text-foreground hover:bg-secondary/70" }}>
+          <item.icon size={15} /> {item.label.replace(" e Carteira", "").replace("Catálogo de serviços", "Serviços")}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+const CHAVE_LANC = "painel:lancamentos-aberto";
+
+export function DesktopShell({ children }: { children: ReactNode }) {
+  const financeiro = useFinanceiro();
+  const largo = useMidia("(min-width: 1024px)");
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const fixa = largo && (path === "/dashboard" || path === "/contas");
+  const [lancAberto, setLancAberto] = useState(false);
+  const [chatAberto, setChatAberto] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([mensagemInicial]);
+  useEffect(() => { setLancAberto(sessionStorage.getItem(CHAVE_LANC) === "1"); }, []);
+  const alternarLanc = () => setLancAberto((v) => { sessionStorage.setItem(CHAVE_LANC, v ? "0" : "1"); return !v; });
+  const mostrarLanc = fixa || lancAberto;
+
+  return (
+    <ComAgenda render={(agenda) => {
+      const enviar = (valor: string) => {
+        const text = valor.trim();
+        if (!text) return;
+        setMessages((prev) => [...prev, { from: "user", text }, getBotReply(text, financeiro, agenda)]);
+      };
+      return (
+        <div className="relative z-10 flex h-dvh overflow-hidden">
+          {largo ? (
+            <aside className="flex w-[300px] shrink-0 flex-col gap-3 border-r border-border p-4">
+              <Perfil financeiro={financeiro} />
+              <ChatWako messages={messages} onSend={enviar} />
+              <ContratarPlano />
+            </aside>
+          ) : (
+            <aside className="flex w-[72px] shrink-0 flex-col items-center gap-4 border-r border-border py-4">
+              <Perfil financeiro={financeiro} compacto />
+              <button type="button" aria-label="Abrir chat do Wako" onClick={() => setChatAberto(true)} className="h-11 w-11 overflow-hidden rounded-full border-2 border-[#e8e8e8]/90 bg-black shadow-glow">
+                <img src={wakoImg} alt="" draggable={false} className="h-full w-full scale-[1.08] object-cover object-[50%_30%]" />
+              </button>
+            </aside>
+          )}
+          {!largo && chatAberto && (
+            <>
+              <div className="fixed inset-0 z-40 bg-black/55" onClick={() => setChatAberto(false)} aria-hidden="true" />
+              <div className="fixed inset-y-0 left-0 z-50 flex w-[340px] flex-col gap-3 bg-background p-4 shadow-soft">
+                <button type="button" aria-label="Fechar chat" onClick={() => setChatAberto(false)} className="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-full border border-border"><X size={18} /></button>
+                <Perfil financeiro={financeiro} />
+                <ChatWako messages={messages} onSend={enviar} />
+                <ContratarPlano />
+              </div>
+            </>
+          )}
+
+          <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+            <VisaoGeral agenda={agenda} financeiro={financeiro} />
+            <AcessoRapido />
+            <div className="min-h-0 flex-1 overflow-y-auto rounded-lg px-1 pb-10 [&>*:first-child]:mt-0">{children}</div>
+          </div>
+
+          {fixa ? (
+            <aside aria-label="Lançamentos" className="w-[320px] shrink-0 overflow-y-auto border-l border-border p-4 [&>section]:mt-0">
+              <Lancamentos financeiro={financeiro} />
+            </aside>
+          ) : (
+            <>
+              <aside className="flex w-10 shrink-0 flex-col items-center border-l border-border pt-4">
+                <button type="button" onClick={alternarLanc} aria-label={mostrarLanc ? "Fechar lançamentos" : "Abrir lançamentos"} aria-expanded={mostrarLanc} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-secondary">
+                  {mostrarLanc ? <PanelRightClose size={17} /> : <PanelRightOpen size={17} />}
+                </button>
+              </aside>
+              {mostrarLanc && (largo ? (
+                <aside aria-label="Lançamentos" className="w-[320px] shrink-0 overflow-y-auto border-l border-border p-4 [&>section]:mt-0"><Lancamentos financeiro={financeiro} /></aside>
+              ) : (
+                <>
+                  <div className="fixed inset-0 z-40 bg-black/55" onClick={alternarLanc} aria-hidden="true" />
+                  <aside aria-label="Lançamentos" className="fixed inset-y-0 right-0 z-50 w-[340px] overflow-y-auto bg-background p-4 shadow-soft [&>section]:mt-0"><Lancamentos financeiro={financeiro} /></aside>
+                </>
+              ))}
+            </>
+          )}
+        </div>
+      );
+    }} />
+  );
+}

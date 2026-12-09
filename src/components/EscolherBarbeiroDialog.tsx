@@ -39,7 +39,7 @@ export function EscolherBarbeiroDialog({
 
   useEffect(() => {
     if (!aberto) return;
-    setBarbeiro(barbeiroAtual ?? (barbeiros.length === 1 ? barbeiros[0].id : ""));
+    setBarbeiro(barbeiroAtual ?? (barbeiros.length === 1 ? (barbeiros[0]?.id ?? "") : ""));
     setServico("");
   }, [aberto, barbeiroAtual, barbeiros]);
 
@@ -86,7 +86,7 @@ export function EscolherBarbeiroDialog({
           <Button variant="outline" disabled={ocupado} onClick={onCancelar}>Cancelar</Button>
           <Button
             disabled={ocupado || !valido}
-            onClick={() => onConfirmar({ funcionarioId: barbeiro || undefined, servico: precisaServico ? servico : undefined })}
+            onClick={() => onConfirmar({ ...(barbeiro ? { funcionarioId: barbeiro } : {}), ...(precisaServico ? { servico } : {}) })}
             className="bg-gradient-brand text-primary-foreground"
           >
             {ocupado ? "Salvando…" : modo === "atender" ? "Atender" : "Concluir"}

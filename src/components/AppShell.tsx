@@ -27,6 +27,7 @@ import { formatBRL } from "@/lib/financeiro";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { horaReserva } from "@/lib/fila-horarios";
 
+import { DesktopShell, useMidia } from "@/components/DesktopShell";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import {
   Conversation,
@@ -41,7 +42,7 @@ import {
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
 
-const navigation = [
+export const navigation = [
   { label: "Dashboard e Carteira", icon: LayoutDashboard, to: "/dashboard" },
   { label: "Catálogo de serviços", icon: Scissors, to: "/servicos" },
   { label: "Funcionários", icon: Users, to: "/funcionarios" },
@@ -61,6 +62,9 @@ export function AppShell({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [whatsPro, setWhatsPro] = useState(false);
+  // Em telas >= 768px o painel vira um "sistema" em tela cheia; abaixo disso fica como sempre foi.
+  const desktop = useMidia("(min-width: 768px)");
+  if (desktop) return <main className="relative h-dvh overflow-hidden"><DesktopShell>{children}</DesktopShell></main>;
   return (
     <main className="relative min-h-screen overflow-hidden px-4 pb-12 pt-4 sm:px-7 lg:px-10">
       <header className="relative z-40 mx-auto flex max-w-7xl items-center justify-between">
@@ -325,7 +329,7 @@ function NotificationBell() {
   );
 }
 
-type ChatMessage = { from: "user" | "bot"; text: string; pro?: boolean };
+export type ChatMessage = { from: "user" | "bot"; text: string; pro?: boolean };
 
 const normalize = (text: string) =>
   text
@@ -333,7 +337,7 @@ const normalize = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-function getBotReply(input: string, financeiro: ReturnType<typeof useFinanceiro>, agenda?: ReturnType<typeof useDashboard>): ChatMessage {
+export function getBotReply(input: string, financeiro: ReturnType<typeof useFinanceiro>, agenda?: ReturnType<typeof useDashboard>): ChatMessage {
   const text = normalize(input);
   const asksForAction =
     /\b(cadastr|cri|adicion|inclu|inser|registr|apag|exclu|remov|alter|edit|atualiz|marc|agend|lanc)\w*/.test(
@@ -496,15 +500,15 @@ export function PageHeader({
 }) {
   return (
     <div className="mt-10">
-      {showHighlights && <BarberNews>
+      {showHighlights && <div className="md:hidden"><BarberNews>
         <div className="grid min-w-0 items-start gap-4 py-1 text-foreground min-[560px]:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[256px_minmax(0,1fr)]">
         <div className="mx-auto w-full max-w-64 min-[560px]:mx-0">
   {highlightsExtra}
 </div>
         <IndicadoresCarousel />
         </div>
-      </BarberNews>}
-            {showHighlights && <AtalhosDashboard />}
+      </BarberNews></div>}
+            {showHighlights && <div className="md:hidden"><AtalhosDashboard /></div>}
       <div className="animate-float-in flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-xs font-semibold uppercase text-muted-foreground">{eyebrow}</p>

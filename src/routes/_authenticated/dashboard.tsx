@@ -116,7 +116,7 @@ function Dashboard() {
         />
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           <StatCombo
-            className="sm:col-span-2 xl:col-span-3"
+            className="sm:col-span-2 md:hidden xl:col-span-3"
             items={[
               { label: "Agendamentos", value: String(dados.agenda.length), note: `${dados.agendamentosHoje} hoje`, icon: CalendarDays, tone: "text-chart-2", fill: "bg-glass" },
               { label: "Clientes atendidos", value: String(dados.atendidos), note: `${dados.aguardando} aguardando`, icon: Users, tone: "text-chart-3", fill: "bg-glass" },
@@ -124,6 +124,7 @@ function Dashboard() {
             ]}
           />
           <StatCard
+            className="md:hidden"
             color="earnings"
             item={{ label: "Ganhos de hoje", value: total(financeiro.ganhosHoje), note: "Serviços", icon: CircleDollarSign, tone: "text-success", fill: "bg-success/15" }}
           />
@@ -152,7 +153,7 @@ function Dashboard() {
           </article>
         </section>
         
-        <Lancamentos financeiro={financeiro} />
+        <div className="md:hidden"><Lancamentos financeiro={financeiro} /></div>
         <section className="mt-5 grid gap-5 lg:grid-cols-[1.55fr_1fr]">
           <Panel eyebrow="Agenda" title="Próximos clientes" variant="dark">
             <div className="relative pl-6">

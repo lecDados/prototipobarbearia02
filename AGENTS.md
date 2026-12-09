@@ -35,3 +35,4 @@
 - Store optional appointments in the queue with a separate scheduled timestamp and atomic unique active-slot index; expose availability without customer details and restore reservations only with the private entry token.
 - Provision a missing barber queue using the authenticated user's RLS client with conflict-safe owner insertion; never claim another account's queue, so remixed and newly signed-in accounts can open their own panel safely.
 <!-- AGENT-MEMORY:END -->
+- Management layout >= 768px renders DesktopShell (full-height app shell) chosen by a client media query in AppShell, so children mount once and phones keep the original header/menu/floating chat.
