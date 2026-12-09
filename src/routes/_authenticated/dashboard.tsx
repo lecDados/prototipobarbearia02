@@ -114,7 +114,7 @@ function Dashboard() {
             />
           }
         />
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <section className="mt-8 grid gap-4 sm:grid-cols-2 md:hidden xl:grid-cols-5">
           <StatCombo
             className="sm:col-span-2 md:hidden xl:col-span-3"
             items={[

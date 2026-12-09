@@ -1,10 +1,11 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { CalendarDays, Clock3, Crown, PanelRightClose, PanelRightOpen, Users, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, Crown, PanelRightClose, PanelRightOpen, Users, X } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { useFinanceiro } from "@/hooks/use-financeiro";
 import { useDashboard } from "@/hooks/use-dashboard";
 import { usePlanejamentos } from "@/lib/planejamentos";
+import { useAssinantes } from "@/hooks/use-assinantes";
 import { formatBRL } from "@/lib/financeiro";
 import { diaSaoPaulo, horaReserva } from "@/lib/fila-horarios";
 import { diaDe } from "@/lib/periodos";
@@ -118,6 +119,7 @@ function ContratarPlano() {
 
 function VisaoGeral({ agenda, financeiro }: { agenda: ReturnType<typeof useDashboard> | undefined; financeiro: ReturnType<typeof useFinanceiro> }) {
   const [periodo, setPeriodo] = useState<"dia" | "mes">("dia");
+  const { pronto: assinantesPronto, resumo: resumoAssinantes } = useAssinantes();
   const hoje = diaSaoPaulo();
   const atendidos = financeiro.lancamentos.filter((l) => {
     if (l.tipo !== "entrada") return false;
@@ -127,7 +129,7 @@ function VisaoGeral({ agenda, financeiro }: { agenda: ReturnType<typeof useDashb
   const proximos = agenda ? agenda.agenda.filter((a) => a.agendado_em).slice(0, 3) : [];
   const card = "min-w-0 rounded-lg border border-border bg-card p-4 shadow-soft";
   return (
-    <section aria-label="Visão geral" className="grid grid-cols-3 gap-3">
+    <section aria-label="Visão geral" className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
       <article className={card}>
         <div className="flex items-center gap-2 text-xs text-muted-foreground"><CalendarDays size={15} /> Agendamentos</div>
         <p className="mt-2 text-2xl font-semibold">{agenda ? agenda.agenda.length : "—"}</p>
@@ -153,6 +155,18 @@ function VisaoGeral({ agenda, financeiro }: { agenda: ReturnType<typeof useDashb
           </ul>
         )}
       </article>
+      <Link
+        to="/assinantes"
+        aria-label="Ir para a seção de assinantes"
+        className={`${card} flex flex-col transition hover:bg-secondary/40`}
+      >
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Crown size={15} className="shrink-0" /> <span className="truncate">Assinantes</span>
+          <ArrowUpRight size={15} className="ml-auto shrink-0" aria-hidden="true" />
+        </div>
+        <p className="mt-2 text-2xl font-semibold">{assinantesPronto ? resumoAssinantes.quantidade : "—"}</p>
+        <p className="text-xs text-muted-foreground">{assinantesPronto ? `${formatBRL(resumoAssinantes.totalMensal)}/mês` : "—"}</p>
+      </Link>
     </section>
   );
 }
