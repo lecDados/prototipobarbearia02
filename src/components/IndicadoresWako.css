@@ -1,0 +1,140 @@
+.wako-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 9.5rem;
+  padding: 0.8rem 1rem 0.7rem;
+  border-radius: 1.6rem;
+  color: #fff;
+  font-family: var(--font-interface, ui-sans-serif, system-ui, sans-serif);
+  background:
+    radial-gradient(120% 90% at 50% 125%, rgba(110, 140, 255, 0.22), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 38%, rgba(255, 255, 255, 0.075) 100%);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6) brightness(1.1);
+  backdrop-filter: blur(16px) saturate(1.6) brightness(1.1);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -2px 4px rgba(160, 190, 255, 0.5),
+    inset 3px 0 8px rgba(200, 170, 255, 0.2),
+    inset -3px 0 8px rgba(150, 200, 255, 0.2),
+    inset 0 0 26px rgba(90, 110, 200, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.5);
+  transform-origin: 20% 50%;
+  animation: wako-card-gota 0.9s cubic-bezier(0.34, 0.9, 0.45, 1) both;
+}
+
+.wako-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.16) 26%, rgba(150, 170, 255, 0.1) 60%, rgba(176, 205, 255, 0.9) 100%),
+    linear-gradient(90deg, rgba(210, 190, 255, 0.55), transparent 14%, transparent 86%, rgba(170, 215, 255, 0.55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.wako-card::after {
+  content: "";
+  position: absolute;
+  inset: 2px 1.5%;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 78% 7% at 50% 5%, rgba(255, 255, 255, 0.3), transparent 72%),
+    radial-gradient(ellipse 30% 5% at 42% 17%, rgba(120, 160, 255, 0.5), rgba(175, 120, 255, 0.26) 58%, transparent 80%),
+    radial-gradient(ellipse 16% 4% at 82% 14%, rgba(255, 255, 255, 0.34), transparent 74%),
+    radial-gradient(ellipse 70% 14% at 50% 100%, rgba(150, 190, 255, 0.38), transparent 74%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 20%, transparent 36%);
+  box-shadow:
+    inset 0 1px 6px rgba(255, 255, 255, 0.16),
+    inset 0 -2px 8px rgba(165, 200, 255, 0.3),
+    inset 2px 0 8px rgba(205, 185, 255, 0.26),
+    inset -2px 0 8px rgba(160, 215, 255, 0.26);
+}
+
+.wako-card > * { position: relative; z-index: 3; }
+
+.wako-card__head { display: flex; align-items: center; gap: 0.55rem; }
+
+.wako-card__avatar {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #000;
+  border: 2px solid rgba(232, 232, 232, 0.92);
+}
+
+.wako-card__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.08);
+  transform-origin: 50% 40%;
+}
+
+.wako-card__name { margin: 0; font-size: 0.85rem; font-weight: 500; line-height: 1; }
+
+.wako-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 3.6rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  animation: wako-card-troca 0.55s cubic-bezier(0.34, 1.2, 0.5, 1) both;
+}
+
+.wako-card__label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; font-weight: 500; }
+.wako-card__value { font-size: 1.35rem; font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.wako-card__detail { font-size: 0.72rem; color: rgba(255, 255, 255, 0.68); }
+
+.wako-card__dots { display: flex; justify-content: flex-end; gap: 0.35rem; margin-top: auto; }
+
+.wako-card__dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: width 0.3s ease, background 0.3s ease;
+}
+
+.wako-card__dot[aria-current="true"] { width: 1.1rem; background: rgba(255, 255, 255, 0.9); }
+
+@keyframes wako-card-troca {
+  0%   { opacity: 0; transform: translateY(10px) scale(0.96, 1.06); filter: blur(3px); }
+  60%  { opacity: 1; transform: translateY(-1px) scale(1.01, 0.99); filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes wako-card-gota {
+  0%   { transform: scale(0.6, 0.8); opacity: 0; }
+  45%  { transform: scale(1.04, 0.95); opacity: 1; }
+  70%  { transform: scale(0.99, 1.02); }
+  100% { transform: none; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wako-card { background: linear-gradient(180deg, rgba(48, 50, 62, 0.92), rgba(30, 31, 38, 0.95)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wako-card, .wako-card__body { animation: none; }
+}

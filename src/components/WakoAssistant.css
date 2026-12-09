@@ -1,0 +1,215 @@
+/*
+  WakoAssistant — avatar + nome + cápsula de "liquid glass" feita só com CSS.
+  Tudo é proporcional a --h (altura da bolha = diâmetro do avatar).
+*/
+.wako {
+  --wako-h-max: 104px;
+
+  --wako-text: #fff;
+  --wako-avatar-border: rgba(232, 232, 232, 0.92);
+    --wako-glass-top: rgba(255, 255, 255, 0.11);
+  --wako-glass-mid: rgba(255, 255, 255, 0.045);
+  --wako-glass-bottom: rgba(255, 255, 255, 0.075);
+  --wako-rim-light: rgba(255, 255, 255, 0.88);
+  --wako-rim-blue: rgba(176, 205, 255, 0.9);
+  --wako-iris-blue: rgba(120, 160, 255, 0.55);
+  --wako-iris-violet: rgba(175, 120, 255, 0.28);
+  --wako-sheen: 0.12;
+  --wako-blur: 16px;
+
+    --wako-font: var(--font-interface, ui-sans-serif, -apple-system, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif);
+
+  container-type: inline-size;
+  width: 100%;
+  font-family: var(--wako-font);
+  color: var(--wako-text);
+  text-align: left; /* não herda o text-center da tela inicial */
+}
+
+.wako__row {
+    --h: clamp(52px, 19cqw, var(--wako-h-max));
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: calc(var(--h) * 0.155);
+}
+
+.wako__avatar {
+  flex: none;
+  box-sizing: border-box;
+  width: var(--h);
+  height: var(--h);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #000;
+  border: max(2px, calc(var(--h) * 0.012)) solid var(--wako-avatar-border);
+}
+
+.wako__avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  transform: scale(1.08);
+  transform-origin: 50% 40%;
+}
+
+.wako__content {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wako__name {
+  margin: 0 0 calc(var(--h) * 0.1) calc(var(--h) * 0.29);
+  font-size: calc(var(--h) * 0.21);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.wako[data-name-align="center"] .wako__name {
+  margin-left: 0;
+  text-align: center;
+}
+
+.wako__bubble {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  width: calc(var(--h) * 3.44);
+  height: var(--h);
+  margin: 0;
+  padding: 0 calc(var(--h) * 0.29);
+  border-radius: 999px;
+  background:
+    radial-gradient(120% 90% at 50% 125%, rgba(110, 140, 255, 0.22), transparent 62%),
+    linear-gradient(180deg, var(--wako-glass-top) 0%, var(--wako-glass-mid) 38%, var(--wako-glass-bottom) 100%);
+  -webkit-backdrop-filter: blur(var(--wako-blur)) saturate(1.6) brightness(1.1);
+  backdrop-filter: blur(var(--wako-blur)) saturate(1.6) brightness(1.1);
+  box-shadow:
+    inset 0 calc(var(--h) * 0.008) calc(var(--h) * 0.006) rgba(255, 255, 255, 0.55),
+    inset 0 calc(var(--h) * -0.014) calc(var(--h) * 0.022) rgba(160, 190, 255, 0.5),
+    inset calc(var(--h) * 0.022) 0 calc(var(--h) * 0.045) rgba(200, 170, 255, 0.2),
+    inset calc(var(--h) * -0.022) 0 calc(var(--h) * 0.045) rgba(150, 200, 255, 0.2),
+    inset 0 0 calc(var(--h) * 0.22) rgba(90, 110, 200, 0.2),
+    0 calc(var(--h) * 0.08) calc(var(--h) * 0.25) rgba(0, 0, 0, 0.55);
+}
+
+.wako__bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  box-sizing: border-box;
+  padding: max(1px, calc(var(--h) * 0.008));
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, var(--wako-rim-light) 0%, rgba(255, 255, 255, 0.16) 26%, rgba(150, 170, 255, 0.1) 60%, var(--wako-rim-blue) 100%),
+    linear-gradient(90deg, rgba(210, 190, 255, 0.55), transparent 14%, transparent 86%, rgba(170, 215, 255, 0.55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.wako__bubble::after {
+  content: "";
+  position: absolute;
+  inset: 2.4% 1.6%;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 78% 7% at 50% 7%, rgba(255, 255, 255, 0.3), transparent 72%),
+    radial-gradient(ellipse 30% 8% at 42% 22%, var(--wako-iris-blue), var(--wako-iris-violet) 58%, transparent 80%),
+    radial-gradient(ellipse 16% 6% at 80% 19%, rgba(255, 255, 255, 0.34), transparent 74%),
+    radial-gradient(ellipse 12% 7% at 90% 14%, rgba(190, 140, 255, 0.4), transparent 78%),
+    radial-gradient(ellipse 70% 20% at 50% 100%, rgba(150, 190, 255, 0.38), transparent 74%),
+    linear-gradient(180deg, rgb(255 255 255 / var(--wako-sheen)) 0%, rgb(255 255 255 / 0.05) 20%, transparent 36%);
+  box-shadow:
+    inset 0 calc(var(--h) * 0.004) calc(var(--h) * 0.03) rgba(255, 255, 255, 0.16),
+    inset 0 calc(var(--h) * -0.01) calc(var(--h) * 0.04) rgba(165, 200, 255, 0.3),
+    inset calc(var(--h) * 0.012) 0 calc(var(--h) * 0.04) rgba(205, 185, 255, 0.26),
+    inset calc(var(--h) * -0.012) 0 calc(var(--h) * 0.04) rgba(160, 215, 255, 0.26);
+}
+
+.wako__text {
+  position: relative;
+  display: grid; /* reserva e texto digitado ocupam a mesma célula */
+  z-index: 3;
+  margin: 0;
+  font-size: calc(var(--h) * 0.225);
+  font-weight: 400;
+  line-height: 1.26;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  overflow-wrap: anywhere;
+}
+.wako__reserva,
+.wako__digitado {
+  grid-area: 1 / 1;
+}
+
+.wako__reserva {
+  visibility: hidden;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .wako__bubble {
+    --wako-glass-top: rgba(48, 50, 62, 0.92);
+    --wako-glass-mid: rgba(30, 31, 38, 0.95);
+  }
+}
+/* ---------- animação: a bolha nasce como uma gota gordinha e assenta esticando ---------- */
+@keyframes wako-gota {
+  0%   { transform: scale(0.1, 0.45); opacity: 0; }
+  14%  { transform: scale(0.29, 0.8); opacity: 1; }   /* gota pequena e redonda */
+  42%  { transform: scale(1.12, 0.74); }              /* estica e afina */
+  62%  { transform: scale(0.95, 1.1); }               /* volta engrossando */
+  80%  { transform: scale(1.025, 0.97); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes wako-texto {
+  0%, 38% { opacity: 0; }
+  70%, 100% { opacity: 1; }
+}
+
+@keyframes wako-aparecer {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes wako-nome {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+.wako[data-animado="true"] .wako__bubble {
+  transform-origin: 0% 50%; /* nasce junto do avatar */
+  animation: wako-gota 1.5s cubic-bezier(0.34, 0.9, 0.45, 1) 0.25s both;
+}
+
+.wako[data-animado="true"] .wako__text {
+  animation: wako-texto 1.5s ease-out 0.25s both;
+}
+
+.wako[data-animado="true"] .wako__avatar {
+  animation: wako-aparecer 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.wako[data-animado="true"] .wako__name {
+  animation: wako-nome 0.5s ease-out 0.9s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wako[data-animado="true"] .wako__bubble,
+  .wako[data-animado="true"] .wako__text,
+  .wako[data-animado="true"] .wako__avatar,
+  .wako[data-animado="true"] .wako__name {
+    animation: none;
+  }
+}

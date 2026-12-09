@@ -1,0 +1,181 @@
+import { useState, type FormEvent } from "react";
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { FiltroPeriodo } from "@/components/FiltroPeriodo";
+import { formatBRL } from "@/lib/financeiro";
+import {
+  balancoFuncionario,
+  dataCurta,
+  lerPorcentagem,
+  lerValor,
+  numero,
+  type Funcionario,
+  type LancFuncionario,
+  type Pagamento,
+  type TipoLancFuncionario,
+} from "@/lib/contas";
+import { intervaloDoPeriodo, legendaPeriodo, type Periodo } from "@/lib/periodos";
+
+const campo =
+  "h-10 w-full rounded-xl bg-secondary px-3 text-sm outline-none transition placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/40";
+
+export function BalancoFuncionario({
+  funcionario,
+  lancamentos,
+  pagamentos,
+  hoje,
+  ocupado,
+  erro,
+  onAdicionar,
+  onExcluir,
+  onUsarValor,
+}: {
+  funcionario: Funcionario;
+  lancamentos: LancFuncionario[];
+  pagamentos: Pagamento[];
+  hoje: string;
+  ocupado: boolean;
+  erro: string | null;
+  onAdicionar: (l: { tipo: TipoLancFuncionario; valor: number; descricao: string }) => void;
+  onExcluir: (l: LancFuncionario) => void;
+  onUsarValor: (valor: number) => void;
+}) {
+  const [periodo, setPeriodo] = useState<Periodo>("mes");
+  const [tipo, setTipo] = useState<TipoLancFuncionario>("vale");
+  const [valor, setValor] = useState("");
+  const [descricao, setDescricao] = useState("");
+
+  const pct = lerPorcentagem(funcionario.comissao_pct);
+  const intervalo = intervaloDoPeriodo(periodo, hoje);
+  const b = balancoFuncionario(funcionario.id, pct, lancamentos, pagamentos, intervalo);
+  const doPeriodo = lancamentos
+    .filter((l) => l.funcionario_id === funcionario.id && l.data.slice(0, 10) >= intervalo.inicio && l.data.slice(0, 10) <= intervalo.fim)
+    .sort((a, c) => c.data.localeCompare(a.data));
+
+  const enviar = (e: FormEvent) => {
+    e.preventDefault();
+    const v = lerValor(valor);
+    if (v <= 0) return;
+    onAdicionar({ tipo, valor: v, descricao: descricao.trim() });
+    setValor("");
+    setDescricao("");
+  };
+
+  return (
+    <section className="space-y-3 rounded-[24px] bg-surface-dark p-4" aria-label={`Balanço de ${funcionario.name}`}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm font-semibold">Balanço</p>
+        <span className="text-xs text-muted-foreground">{legendaPeriodo(periodo, hoje)}</span>
+      </div>
+      <FiltroPeriodo valor={periodo} onChange={setPeriodo} />
+
+      {erro && (
+        <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          {erro}
+        </p>
+      )}
+
+      <dl className="grid grid-cols-2 gap-2 text-xs">
+        <div className="rounded-2xl bg-secondary p-3">
+          <dt className="text-muted-foreground">Faturou</dt>
+          <dd className="mt-1 text-base font-semibold">{formatBRL(b.faturou)}</dd>
+        </div>
+        <div className="rounded-2xl bg-secondary p-3">
+          <dt className="text-muted-foreground">Comissão ({pct}%)</dt>
+          <dd className="mt-1 text-base font-semibold text-primary">{formatBRL(b.comissao)}</dd>
+        </div>
+        <div className="rounded-2xl bg-secondary p-3">
+          <dt className="text-muted-foreground">Pegou (vales + pagos)</dt>
+          <dd className="mt-1 text-base font-semibold">−{formatBRL(b.pegou)}</dd>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">
+            vales {formatBRL(b.vales)} · pagos {formatBRL(b.recebido)}
+          </p>
+        </div>
+        <div className="rounded-2xl bg-secondary p-3">
+          <dt className="text-muted-foreground">{b.aPagar >= 0 ? "A pagar" : "Ele deve"}</dt>
+          <dd className={`mt-1 text-base font-semibold ${b.aPagar >= 0 ? "text-success" : "text-destructive"}`}>
+            {formatBRL(Math.abs(b.aPagar))}
+          </dd>
+        </div>
+      </dl>
+
+      <button
+        type="button"
+        disabled={b.aPagar <= 0}
+        onClick={() => onUsarValor(b.aPagar)}
+        className="h-9 w-full rounded-full bg-primary/15 text-xs font-semibold text-primary ring-1 ring-primary/40 transition hover:bg-primary/25 disabled:opacity-40"
+      >
+        Usar {formatBRL(Math.max(0, b.aPagar))} no pagamento
+      </button>
+
+      <form onSubmit={enviar} className="space-y-2 border-t border-border pt-3">
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-secondary p-1" role="group" aria-label="Tipo de lançamento">
+          {([
+            { id: "vale", rotulo: "Vale (−)", Icone: Minus },
+            { id: "faturamento", rotulo: "Faturamento (+)", Icone: Plus },
+          ] as const).map(({ id, rotulo, Icone }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={tipo === id}
+              onClick={() => setTipo(id)}
+              className={`flex h-8 items-center justify-center gap-1 rounded-full text-xs font-medium transition ${
+                tipo === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
+              }`}
+            >
+              <Icone size={12} aria-hidden="true" /> {rotulo}
+            </button>
+          ))}
+        </div>
+        <div className="grid grid-cols-[7rem_1fr] gap-2">
+          <input
+            inputMode="decimal"
+            placeholder="Valor"
+            aria-label="Valor"
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+            className={campo}
+          />
+          <input
+            maxLength={60}
+            placeholder={tipo === "vale" ? "Motivo (ex.: marmita)" : "Descrição (ex.: sábado)"}
+            aria-label="Descrição"
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
+            className={campo}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={ocupado || lerValor(valor) <= 0}
+          className="h-10 w-full rounded-full bg-secondary text-xs font-semibold transition hover:bg-muted disabled:opacity-50"
+        >
+          {tipo === "vale" ? "Adicionar vale" : "Adicionar faturamento"}
+        </button>
+      </form>
+
+      {doPeriodo.length > 0 && (
+        <ul className="max-h-40 space-y-1.5 overflow-y-auto text-xs" aria-label="Lançamentos do período">
+          {doPeriodo.map((l) => (
+            <li key={l.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2">
+              <span className="w-12 shrink-0 text-muted-foreground">{dataCurta(l.data)}</span>
+              <span className="min-w-0 flex-1 truncate">{l.descricao || (l.tipo === "vale" ? "Vale" : "Faturamento")}</span>
+              <strong className={l.tipo === "vale" ? "text-destructive" : "text-success"}>
+                {l.tipo === "vale" ? "−" : "+"}
+                {formatBRL(numero(l.valor))}
+              </strong>
+              <button
+                type="button"
+                disabled={ocupado}
+                onClick={() => onExcluir(l)}
+                aria-label="Excluir lançamento"
+                className="text-muted-foreground transition hover:text-destructive disabled:opacity-50"
+              >
+                <Trash2 size={14} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
