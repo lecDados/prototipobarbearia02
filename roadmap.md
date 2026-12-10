@@ -49,3 +49,8 @@
 - [x] Adicionar caixinha opcional e escolha de horários disponíveis entre 9h e 20h na fila pública, preservando entrada apenas com nome e celular.
 - [x] Salvar reservas sem conflitos e exibi-las em Agendamentos no painel do barbeiro.
 - [x] Testar seleção, privacidade, reserva completa, restauração e cancelamento; restringir reservas futuras ao intervalo permitido.
+# Visual de vidro do painel
+
+- [ ] Aplicar janela de vidro, navegação lateral, barra superior e Wako no computador e tablet.
+- [ ] Reaproveitar atendimento e assinaturas nos dois cards da Dashboard, preservando o restante do conteúdo.
+- [ ] Verificar ações autenticadas e visual no computador, tablet e celular sem alterar dados ou regras.

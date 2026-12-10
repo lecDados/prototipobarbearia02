@@ -64,7 +64,7 @@ export function AppShell({
   const [whatsPro, setWhatsPro] = useState(false);
   // Em telas >= 768px o painel vira um "sistema" em tela cheia; abaixo disso fica como sempre foi.
   const desktop = useMidia("(min-width: 768px)");
-  if (desktop) return <main className="relative h-dvh overflow-hidden"><DesktopShell>{children}</DesktopShell></main>;
+  if (desktop) return <main className="relative h-dvh overflow-hidden"><DesktopShell showChat={showChat}>{children}</DesktopShell></main>;
   return (
     <main className="relative min-h-screen overflow-hidden px-4 pb-12 pt-4 sm:px-7 lg:px-10">
       <header className="relative z-40 mx-auto flex max-w-7xl items-center justify-between">
@@ -272,7 +272,7 @@ const initialNotifications: Notification[] = [
   { id: "n5", title: "Despesa a pagar", detail: "Conta de água — vence dia 10/10.", tone: "bill" },
 ];
 
-function NotificationBell() {
+export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
 

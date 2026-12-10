@@ -367,3 +367,157 @@
 #lovable-badge {
   display: none !important;
 }
+
+/* Desktop-only glass theme. The original phone and public-page tokens remain unchanged. */
+@theme inline {
+  --color-desktop-glass: var(--desktop-glass);
+  --color-desktop-glass-raised: var(--desktop-glass-raised);
+  --color-desktop-rim: var(--desktop-rim);
+}
+:root {
+  --desktop-canvas: oklch(0.2 0 0);
+  --desktop-glass: oklch(1 0 0 / 5%);
+  --desktop-glass-raised: oklch(1 0 0 / 9%);
+  --desktop-rim: oklch(1 0 0 / 16%);
+  --desktop-rim-top: oklch(0.88 0.035 274 / 42%);
+  --desktop-lime: oklch(0.925 0.103 111);
+  --desktop-lavender: oklch(0.88 0.037 274);
+  --desktop-text: oklch(0.96 0.004 106);
+  --desktop-muted: oklch(0.72 0 0);
+  --desktop-window: oklch(0.22 0 0 / 64%);
+  --desktop-dialog: oklch(0.24 0 0 / 96%);
+  --desktop-lime-haze: oklch(0.925 0.103 111 / 7%);
+  --desktop-lavender-haze: oklch(0.88 0.037 274 / 6%);
+}
+@media (min-width: 768px) {
+  .desktop-workspace {
+    --primary: var(--desktop-lime);
+    --primary-foreground: var(--desktop-canvas);
+    --foreground: var(--desktop-text);
+    --muted-foreground: var(--desktop-muted);
+    --card: var(--desktop-glass);
+    --secondary: var(--desktop-glass-raised);
+    --border: var(--desktop-rim);
+    --input: var(--desktop-rim);
+    --glass: var(--desktop-glass);
+    --glass-strong: var(--desktop-dialog);
+    --surface-dark: var(--desktop-glass);
+    --surface-dark-foreground: var(--desktop-text);
+    --surface-dark-muted: var(--desktop-muted);
+    --surface-dark-border: var(--desktop-rim);
+    --brand-card-foreground: var(--desktop-text);
+    --brand-card-muted: var(--desktop-muted);
+    --brand-edge: var(--desktop-rim);
+    --brand-chip: var(--desktop-glass-raised);
+    --pro: var(--desktop-glass);
+    --pro-foreground: var(--desktop-text);
+    --pro-border: var(--desktop-rim);
+    --success: var(--desktop-lime);
+    --success-foreground: var(--desktop-canvas);
+    --stat-blue-foreground: var(--desktop-text);
+    --stat-blue-muted: var(--desktop-muted);
+    --stat-blue-border: var(--desktop-rim);
+    --shadow-soft: none;
+    --shadow-glow: none;
+    position: relative;
+    height: 100dvh;
+    padding: 22px;
+    background: radial-gradient(ellipse at 72% 10%, var(--desktop-lime-haze), transparent 48%), radial-gradient(ellipse at 95% 70%, var(--desktop-lavender-haze), transparent 55%), var(--desktop-canvas);
+    color: var(--desktop-text);
+    letter-spacing: 0;
+  }
+  .desktop-window { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: 100%; overflow: hidden; border: 1px solid var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 28px; background: var(--desktop-window); backdrop-filter: blur(20px); }
+  .desktop-sidebar { display: flex; min-height: 0; flex-direction: column; border-right: 1px solid var(--desktop-rim); background: var(--desktop-glass); }
+  .desktop-logo { display: flex; height: 74px; flex-shrink: 0; align-items: center; gap: 12px; padding: 0 25px; border-bottom: 1px solid var(--desktop-rim); }
+  .desktop-navigation { display: flex; min-height: 0; flex-direction: column; gap: 7px; overflow-y: auto; padding: 24px 16px; }
+  .desktop-nav-item { display: flex; min-height: 40px; flex-shrink: 0; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid transparent; border-radius: 12px; color: var(--desktop-muted); font-size: 13px; transition: background 160ms, color 160ms; }
+  .desktop-nav-item:hover, .desktop-nav-active { border-color: var(--desktop-rim); background: var(--desktop-glass-raised); color: var(--desktop-text); }
+  .desktop-main { display: flex; min-width: 0; min-height: 0; flex-direction: column; }
+  .desktop-topbar { display: grid; height: 74px; flex-shrink: 0; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 0 25px; border-bottom: 1px solid var(--desktop-rim); }
+  .desktop-search { display: flex; min-width: 0; align-items: center; gap: 12px; color: var(--desktop-muted); }
+  .desktop-search span { width: 76px; height: 8px; border-radius: 20px; background: var(--desktop-glass-raised); }
+  .desktop-topbar-widgets { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
+  .desktop-profile-pill, .desktop-balance-pill { display: flex; min-height: 34px; flex-shrink: 0; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--desktop-rim); border-radius: 999px; background: var(--desktop-glass); font-size: 12px; }
+  .desktop-profile-pill { padding-left: 5px; }
+  .desktop-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid var(--desktop-rim); border-radius: 50%; background: var(--desktop-glass-raised); }
+  .desktop-topbar button[aria-label="Notificações"] { width: 34px; height: 34px; border: 1px solid var(--desktop-rim); background: var(--desktop-glass); }
+  .desktop-topbar button[aria-label="Notificações"] > span { display: none; }
+  .desktop-scroll { min-height: 0; flex: 1; overflow-y: auto; overflow-x: hidden; padding: 26px; scrollbar-width: thin; scrollbar-color: var(--desktop-rim) transparent; }
+  .desktop-glass { border: 1px solid var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 24px; background: var(--desktop-glass); backdrop-filter: blur(18px); box-shadow: none; }
+  .desktop-dashboard-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .desktop-overview-card { display: flex; min-width: 0; min-height: 416px; flex-direction: column; padding: 24px; }
+  .desktop-key-number { color: var(--desktop-lime); font-size: 32px; line-height: 1.2; font-weight: 600; }
+  .desktop-pill { display: inline-flex; width: auto; height: auto; min-height: 26px; flex-shrink: 0; align-items: center; justify-content: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--desktop-rim); border-radius: 999px; background: var(--desktop-glass); color: var(--desktop-text); font-size: 11px; font-weight: 400; line-height: 1.25; white-space: nowrap; box-shadow: none; }
+  button.desktop-pill:hover, a.desktop-pill:hover { background: var(--desktop-glass-raised); color: var(--desktop-text); }
+  .desktop-status { border-color: color-mix(in oklab, var(--desktop-lime) 25%, transparent); background: color-mix(in oklab, var(--desktop-lime) 12%, transparent); color: var(--desktop-lime); }
+  button.desktop-status:hover { color: var(--desktop-lime); background: color-mix(in oklab, var(--desktop-lime) 17%, transparent); }
+  .desktop-queue-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 9px; min-height: 68px; padding: 12px 0; }
+  .desktop-progress { display: flex; width: 100%; height: 5px; overflow: hidden; gap: 3px; border-radius: 999px; background: var(--desktop-glass-raised); }
+  .desktop-progress > span { height: 100%; border-radius: 999px; }
+  .desktop-progress-active { background: var(--desktop-lime); }
+  .desktop-progress-pending { max-width: 18%; background: var(--desktop-lavender); }
+  .desktop-summary-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+  .desktop-summary-strip .desktop-glass { border-radius: 16px; }
+  .desktop-plan { margin: auto 16px 20px; padding: 14px; border-radius: 16px; }
+  .desktop-plan-notice { position: absolute; bottom: 80px; left: 75px; z-index: 30; width: 220px; border: 1px solid var(--desktop-rim); border-radius: 16px; background: var(--desktop-dialog); padding: 14px; font-size: 12px; }
+  .desktop-wako-anchor { position: absolute; bottom: 154px; left: 7px; z-index: 35; }
+  .desktop-wako-trigger { position: relative; display: flex; height: 96px; width: 212px; align-items: center; justify-content: flex-start; overflow: visible; padding: 0; background: transparent; }
+  .desktop-wako-trigger:hover { background: transparent; }
+  .desktop-wako-trigger img { width: 80px; height: 88px; flex-shrink: 0; object-fit: cover; object-position: 50% 30%; border-radius: 50%; }
+  .desktop-wako-bubble { position: absolute; top: -6px; left: 72px; padding: 12px; border-radius: 16px 16px 16px 4px; font-size: 12px; font-weight: 400; }
+  .desktop-chat-panel { position: absolute; bottom: 104px; left: 20px; display: flex; width: 350px; height: min(480px, calc(100dvh - 280px)); min-height: 250px; flex-direction: column; }
+  .desktop-chat-panel > section { border-radius: 24px; background: var(--desktop-dialog); }
+  .desktop-chat-close { position: absolute; right: 10px; top: 9px; z-index: 2; }
+  .desktop-chat-panel section > div:first-child { background: var(--desktop-glass); color: var(--desktop-text); }
+  .desktop-ledger-panel { position: absolute; top: 100px; right: 36px; bottom: 36px; z-index: 40; width: min(420px, 60vw); overflow-y: auto; padding: 16px; background: var(--desktop-dialog); }
+  .desktop-ledger-panel > section { margin-top: 0; }
+  .desktop-page-content { padding-bottom: 10px; }
+  .desktop-workspace[data-dashboard="true"] .desktop-page-content > div > div:first-child { display: none; }
+  .desktop-workspace[data-dashboard="true"] .desktop-page-content { margin-top: 26px; }
+  .desktop-dashboard-wallet { display: grid; gap: 20px; margin-top: 16px; }
+  .desktop-dashboard-wallet > section { margin-top: 0; }
+  /* Existing page sections gain glass without changing their controls or mobile classes. */
+  .desktop-page-content :is(.bg-card, .glass-panel, .glass-tint-panel, .bg-surface-dark, .bg-gradient-brand, .bg-gradient-pro, .bg-gradient-stat, .bg-pro\/70) { background: var(--desktop-glass); background-image: none; color: var(--desktop-text); border: 1px solid var(--desktop-rim); border-top-color: var(--desktop-rim-top); backdrop-filter: blur(18px); box-shadow: none; }
+  .desktop-page-content :is(article, section, form, aside, .glass-panel, .bg-card, .bg-surface-dark).rounded-lg { border-radius: 24px; }
+  .desktop-workspace :is(.shadow-soft, .shadow-glow, .shadow-lg) { box-shadow: none; }
+  .desktop-workspace :is(.bg-gradient-brand, .bg-gradient-pro, .bg-gradient-stat, .glass-tint-panel) { background-image: none; }
+  .desktop-workspace :is(button, [role="button"]) { letter-spacing: 0; }
+  .desktop-page-content button:not([role="tab"]):not([role="switch"]), .desktop-page-content a.rounded-lg { border-radius: 999px; }
+  .desktop-page-content :is(.bg-primary, .bg-success, .bg-gradient-brand).text-primary-foreground, .desktop-page-content button.bg-success, .desktop-page-content button.bg-gradient-brand { border: 1px solid var(--desktop-rim); background: var(--desktop-glass-raised); color: var(--desktop-text); }
+  .desktop-workspace :is(.text-chart-1, .text-chart-2, .text-chart-3, .text-chart-4) { color: var(--desktop-muted); }
+  .desktop-workspace svg:not([aria-label]) { stroke-width: 1.5; }
+  .desktop-workspace .desktop-page-content > div > div:first-child { margin-top: 0; }
+  /* Radix portals inherit this theme only while the management glass window is mounted. */
+  body:has(.desktop-workspace) [data-radix-popper-content-wrapper], body:has(.desktop-workspace) [role="dialog"] { --background: var(--desktop-dialog); --foreground: var(--desktop-text); --popover: var(--desktop-dialog); --popover-foreground: var(--desktop-text); --border: var(--desktop-rim); --input: var(--desktop-rim); --primary: var(--desktop-lime); --primary-foreground: var(--desktop-canvas); --muted-foreground: var(--desktop-muted); }
+  body:has(.desktop-workspace) [role="dialog"] { border-color: var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 24px; background: var(--desktop-dialog); color: var(--desktop-text); backdrop-filter: blur(20px); box-shadow: none; }
+  body:has(.desktop-workspace) [role="dialog"] .bg-gradient-brand { background: var(--desktop-glass-raised); color: var(--desktop-text); border: 1px solid var(--desktop-rim); }
+  .desktop-add-dialog form { margin-top: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
+  .desktop-add-dialog form > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .desktop-add-dialog form > div > button { grid-column: 1 / -1; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .desktop-workspace { padding: 12px; }
+  .desktop-window { grid-template-columns: 72px minmax(0, 1fr); }
+  .desktop-logo { justify-content: center; padding: 0; }
+  .desktop-navigation { padding: 20px 10px; }
+  .desktop-nav-item { justify-content: center; padding: 10px; }
+  .desktop-plan { margin: auto 8px 20px; padding: 10px; }
+  .desktop-plan > div { justify-content: center; }
+  .desktop-wako-anchor { left: 0; }
+  .desktop-wako-trigger { width: 150px; }
+  .desktop-wako-trigger img { width: 65px; height: 72px; }
+  .desktop-wako-bubble { left: 45px; top: -18px; }
+  .desktop-scroll { padding: 18px; }
+  .desktop-topbar { padding: 0 18px; }
+  .desktop-overview-card { padding: 20px; }
+  .desktop-dashboard-cards { grid-template-columns: minmax(0, 1fr); }
+  .desktop-overview-card { min-height: 330px; }
+}
+@media (min-width: 1024px) and (max-width: 1399px) {
+  .desktop-overview-card { padding: 20px; }
+  .desktop-queue-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .desktop-queue-row > span.desktop-pill { grid-column: 2; grid-row: auto; justify-self: start; }
+  .desktop-queue-row > button { grid-column: 3; grid-row: 1 / 3; }
+  .desktop-queue-row > span:first-child { grid-row: 1 / 3; }
+  .desktop-queue-row > div { grid-column: 2; }
+}

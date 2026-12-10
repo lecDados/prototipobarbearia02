@@ -35,4 +35,6 @@
 - Store optional appointments in the queue with a separate scheduled timestamp and atomic unique active-slot index; expose availability without customer details and restore reservations only with the private entry token.
 - Provision a missing barber queue using the authenticated user's RLS client with conflict-safe owner insertion; never claim another account's queue, so remixed and newly signed-in accounts can open their own panel safely.
 <!-- AGENT-MEMORY:END -->
-- Management layout >= 768px renders DesktopShell (full-height app shell) chosen by a client media query in AppShell, so children mount once and phones keep the original header/menu/floating chat.
+- Management layout >= 768px renders a scoped glass DesktopShell with a fixed window and one scrolling content area; AppShell selects it once so phones retain their existing presentation and the welcome screen keeps the legacy shell.
+- DesktopDashboard reuses existing queue server calls, realtime subscriptions, subscriber hooks and attendance dialogs in presentation-only components, so dashboard shortcuts keep the same owner authorization and attendance behavior as the queue page.
+- Scope desktop theme overrides and portal styling to the mounted glass workspace at >= 768px so public pages and phones keep their original theme.

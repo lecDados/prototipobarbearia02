@@ -1,6 +1,6 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, Clock3, Crown, PanelRightClose, PanelRightOpen, Users, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, Crown, PanelRightClose, PanelRightOpen, Search, Scissors, Users, X } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { useFinanceiro } from "@/hooks/use-financeiro";
 import { useDashboard } from "@/hooks/use-dashboard";
@@ -13,7 +13,9 @@ import { Lancamentos } from "@/components/Lancamentos";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
-import { getBotReply, navigation, type ChatMessage } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { DesktopDashboard } from "@/components/DesktopDashboard";
+import { getBotReply, navigation, NotificationBell, type ChatMessage } from "@/components/AppShell";
 
 /** true só no navegador e quando a largura bate com a media query. */
 export function useMidia(query: string) {
@@ -187,7 +189,7 @@ function AcessoRapido() {
 
 const CHAVE_LANC = "painel:lancamentos-aberto";
 
-export function DesktopShell({ children }: { children: ReactNode }) {
+function LegacyDesktopShell({ children }: { children: ReactNode }) {
   const financeiro = useFinanceiro();
   const largo = useMidia("(min-width: 1024px)");
   const path = useRouterState({ select: (s) => s.location.pathname });
@@ -265,4 +267,72 @@ export function DesktopShell({ children }: { children: ReactNode }) {
       );
     }} />
   );
+}
+
+
+function PlanoVidro({ compacto }: { compacto: boolean }) {
+  const [aberto, setAberto] = useState(false);
+  return <section className="desktop-glass desktop-plan">
+    <div className="flex items-center gap-2"><Crown size={17} className="shrink-0" /><p className={compacto ? "sr-only" : "text-sm font-medium"}>Contratar plano</p></div>
+    {!compacto && <p className="mt-2 text-[11px] text-muted-foreground">Desbloqueie todos os recursos</p>}
+    <Button variant="outline" title="Contratar plano" aria-expanded={aberto} className="desktop-pill mt-3 w-full" onClick={() => setAberto((v) => !v)}>{compacto ? <Crown size={15} /> : "Upgrade"}</Button>
+    {aberto && <p role="status" className={compacto ? "desktop-plan-notice" : "mt-3 text-xs text-muted-foreground"}>A conexão com o WhatsApp está disponível apenas no plano Pro.</p>}
+  </section>;
+}
+
+export function DesktopShell({ children, showChat = true }: { children: ReactNode; showChat?: boolean }) {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // The public welcome screen keeps the exact previous presentation.
+  if (path === "/") return <LegacyDesktopShell>{children}</LegacyDesktopShell>;
+  return <GlassDesktopShell showChat={showChat}>{children}</GlassDesktopShell>;
+}
+
+function GlassDesktopShell({ children, showChat }: { children: ReactNode; showChat: boolean }) {
+  const financeiro = useFinanceiro();
+  const largo = useMidia("(min-width: 1024px)");
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const dashboard = path === "/dashboard";
+  const [chatAberto, setChatAberto] = useState(false);
+  const [lancAberto, setLancAberto] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([mensagemInicial]);
+  useEffect(() => { setLancAberto(sessionStorage.getItem(CHAVE_LANC) === "1"); }, []);
+  const alternarLanc = () => setLancAberto((v) => { sessionStorage.setItem(CHAVE_LANC, v ? "0" : "1"); return !v; });
+  return <ComAgenda render={(agenda) => {
+    const enviar = (valor: string) => {
+      const text = valor.trim();
+      if (text) setMessages((prev) => [...prev, { from: "user", text }, getBotReply(text, financeiro, agenda)]);
+    };
+    return <div className="desktop-workspace" data-dashboard={dashboard}>
+      <div className="desktop-window">
+        <aside className="desktop-sidebar" aria-label="Navegação do painel">
+          <Link to="/dashboard" className="desktop-logo" title="Black Studio"><Scissors size={24} strokeWidth={1.5} className="shrink-0" />{largo && <span className="truncate text-sm font-semibold">Black Studio</span>}</Link>
+          <nav aria-label="Menu principal" className="desktop-navigation">
+            {navigation.map((item) => <Link key={item.to} to={item.to} title={item.label} aria-label={item.label} className="desktop-nav-item" activeProps={{ className: "desktop-nav-active" }}><item.icon size={18} strokeWidth={1.5} className="shrink-0" />{largo && <span className="truncate">{item.to === "/dashboard" ? "Dashboard" : item.to === "/servicos" ? "Catálogo" : item.label}</span>}</Link>)}
+          </nav>
+          <PlanoVidro compacto={!largo} />
+        </aside>
+        <div className="desktop-main">
+          <header className="desktop-topbar">
+            <div className="desktop-search" aria-hidden="true"><Search size={17} strokeWidth={1.5} /><span /></div>
+            <div className="desktop-topbar-widgets">
+              <div className="desktop-profile-pill"><span className="desktop-avatar h-6 w-6 text-[10px]">VB</span><span className="desktop-profile-name">Vanio Black</span></div>
+              <div className="desktop-balance-pill"><span className="text-muted-foreground">Saldo total</span><strong className="font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></div>
+              <NotificationBell />
+              {!dashboard && <Button variant="outline" size="icon" title="Lançamentos" aria-label={lancAberto ? "Fechar lançamentos" : "Abrir lançamentos"} aria-expanded={lancAberto} onClick={alternarLanc} className="desktop-pill h-9 w-9 shrink-0">{lancAberto ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}</Button>}
+            </div>
+          </header>
+          <div className="desktop-scroll" aria-label="Conteúdo do painel">
+            {dashboard && <DesktopDashboard agenda={agenda} financeiro={financeiro} />}
+            <div className="desktop-page-content">{children}</div>
+            {dashboard && <div className="desktop-dashboard-wallet"><section className="desktop-glass flex items-center justify-between gap-4 p-6"><p className="text-sm text-muted-foreground">Saldo da carteira</p><strong className="desktop-key-number">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></section><Lancamentos financeiro={financeiro} /></div>}
+          </div>
+        </div>
+      </div>
+      {showChat && <div className="desktop-wako-anchor">
+        <Button variant="ghost" aria-label={chatAberto ? "Fechar chat do Wako" : "Abrir chat do Wako"} aria-expanded={chatAberto} onClick={() => setChatAberto((v) => !v)} className="desktop-wako-trigger"><img src={wakoImg} alt="Wako" draggable={false} /><span className="desktop-glass desktop-wako-bubble">Oi, eu sou o Wako</span></Button>
+        {chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} /></div>}
+      </div>}
+      {!dashboard && lancAberto && <div className="desktop-ledger-panel desktop-glass" aria-label="Lançamentos"><div className="flex justify-end"><Button variant="ghost" size="icon" aria-label="Fechar lançamentos" onClick={alternarLanc}><X size={18} /></Button></div><Lancamentos financeiro={financeiro} /></div>}
+    </div>;
+  }} />;
 }
