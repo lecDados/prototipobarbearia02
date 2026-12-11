@@ -51,6 +51,7 @@
 - [x] Testar seleção, privacidade, reserva completa, restauração e cancelamento; restringir reservas futuras ao intervalo permitido.
 # Visual de vidro do painel
 
-- [ ] Aplicar janela de vidro, navegação lateral, barra superior e Wako no computador e tablet.
-- [ ] Reaproveitar atendimento e assinaturas nos dois cards da Dashboard, preservando o restante do conteúdo.
-- [ ] Verificar ações autenticadas e visual no computador, tablet e celular sem alterar dados ou regras.
+- [x] Aplicar janela de vidro, navegação lateral, barra superior e Wako no computador e tablet.
+- [x] Reaproveitar atendimento e assinaturas nos dois cards da Dashboard, preservando o restante do conteúdo.
+- [x] Verificar visual no computador, tablet e celular, chat e notificações.
+- [ ] Verificar Atender/Concluir e Adicionar cliente pelos novos cards: depende de clientes de teste aprovados.

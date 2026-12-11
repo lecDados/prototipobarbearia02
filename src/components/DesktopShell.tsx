@@ -273,9 +273,9 @@ function LegacyDesktopShell({ children }: { children: ReactNode }) {
 function PlanoVidro({ compacto }: { compacto: boolean }) {
   const [aberto, setAberto] = useState(false);
   return <section className="desktop-glass desktop-plan">
-    <div className="flex items-center gap-2"><Crown size={17} className="shrink-0" /><p className={compacto ? "sr-only" : "text-sm font-medium"}>Contratar plano</p></div>
+    {!compacto && <div className="flex items-center gap-2"><Crown size={17} className="shrink-0" /><p className="text-sm font-medium">Contratar plano</p></div>}
     {!compacto && <p className="mt-2 text-[11px] text-muted-foreground">Desbloqueie todos os recursos</p>}
-    <Button variant="outline" title="Contratar plano" aria-expanded={aberto} className="desktop-pill mt-3 w-full" onClick={() => setAberto((v) => !v)}>{compacto ? <Crown size={15} /> : "Upgrade"}</Button>
+    <Button variant="outline" title="Contratar plano" aria-expanded={aberto} className={compacto ? "desktop-pill w-full" : "desktop-pill mt-3 w-full"} onClick={() => setAberto((v) => !v)}>{compacto ? <Crown size={15} /> : "Upgrade"}</Button>
     {aberto && <p role="status" className={compacto ? "desktop-plan-notice" : "mt-3 text-xs text-muted-foreground"}>A conexão com o WhatsApp está disponível apenas no plano Pro.</p>}
   </section>;
 }
