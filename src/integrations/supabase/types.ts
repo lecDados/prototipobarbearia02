@@ -376,6 +376,7 @@ export type Database = {
           created_at: string
           duration_min: number
           id: string
+          image_url: string | null
           name: string
           price: number
           user_id: string
@@ -387,6 +388,7 @@ export type Database = {
           created_at?: string
           duration_min?: number
           id?: string
+          image_url?: string | null
           name: string
           price?: number
           user_id?: string
@@ -397,6 +399,7 @@ export type Database = {
           created_at?: string
           duration_min?: number
           id?: string
+          image_url?: string | null
           name?: string
           price?: number
           user_id?: string
