@@ -1,0 +1,1 @@
+CREATE POLICY "servicos img ver" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'servicos' AND (storage.foldername(name))[1] = auth.uid()::text);
