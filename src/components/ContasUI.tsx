@@ -1,14 +1,12 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Banknote, Check, Delete, History, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Banknote, Check, History, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { BalancoFuncionario } from "@/components/BalancoFuncionario";
 import { formatBRL } from "@/lib/financeiro";
 import {
-  digitar,
   iniciais,
   legendaConta,
   lerValor,
-  mostrarDigitado,
   numero,
   dataCurta,
   rotuloTipo,
@@ -394,21 +392,6 @@ export function FormPagarFuncionario({
   const [texto, setTexto] = useState("");
   const [tipo, setTipo] = useState<TipoPagamento>("salario");
 
-  // aceita também o teclado do computador
-  useEffect(() => {
-    const aoTeclar = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      // não rouba as teclas de quem está digitando em um campo (vale, descrição…)
-      const alvo = e.target as HTMLElement | null;
-      if (alvo && (alvo.tagName === "INPUT" || alvo.tagName === "TEXTAREA" || alvo.isContentEditable)) return;
-      if (/^\d$/.test(e.key)) setTexto((t) => digitar(t, e.key));
-      else if (e.key === "," || e.key === ".") setTexto((t) => digitar(t, ","));
-      else if (e.key === "Backspace") setTexto((t) => digitar(t, "apagar"));
-    };
-    window.addEventListener("keydown", aoTeclar);
-    return () => window.removeEventListener("keydown", aoTeclar);
-  }, []);
-
   const funcionario = funcionarios.find((f) => f.id === selecionado) ?? null;
   const valor = lerValor(texto);
   const podePagar = !!funcionario && valor > 0 && !ocupado;
@@ -418,8 +401,6 @@ export function FormPagarFuncionario({
     if (!funcionario || valor <= 0) return;
     onPagar({ funcionario, valor, tipo });
   };
-
-  const teclas = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "apagar"];
 
   return (
     <form onSubmit={enviar} className="space-y-4">
@@ -465,11 +446,18 @@ export function FormPagarFuncionario({
         <span className="inline-block max-w-full truncate rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground">
           {funcionario ? `${funcionario.name}${funcionario.role ? ` · ${funcionario.role}` : ""}` : "Selecione um funcionário"}
         </span>
-        <p className="mt-3 text-5xl font-semibold tracking-tight" aria-live="polite" aria-label={`Valor ${mostrarDigitado(texto)} reais`}>
-          <span className="mr-1 text-2xl font-medium text-muted-foreground">R$</span>
-          {mostrarDigitado(texto)}
-          <span className="ml-0.5 inline-block h-9 w-0.5 translate-y-1 animate-pulse bg-primary" aria-hidden="true" />
-        </p>
+        <label className="mx-auto mt-3 flex max-w-xs items-center justify-center gap-2 rounded-2xl bg-secondary px-4 focus-within:ring-2 focus-within:ring-primary/40">
+          <span className="text-2xl font-medium text-muted-foreground">R$</span>
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0,00"
+            aria-label="Valor do pagamento"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value.replace(/[^\d.,]/g, ""))}
+            className="h-16 w-full min-w-0 bg-transparent text-center text-4xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/50"
+          />
+        </label>
         <p className="mt-2 text-xs text-muted-foreground">Digite o valor</p>
       </div>
 
@@ -515,20 +503,6 @@ export function FormPagarFuncionario({
             className="h-8 rounded-full bg-secondary px-3.5 text-xs font-medium transition hover:bg-muted"
           >
             R$ {v.toLocaleString("pt-BR")}
-          </button>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-3 gap-2" role="group" aria-label="Teclado numérico">
-        {teclas.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTexto((atual) => digitar(atual, t))}
-            aria-label={t === "apagar" ? "Apagar" : t === "," ? "Vírgula" : t}
-            className="flex h-12 items-center justify-center rounded-2xl bg-secondary text-lg font-medium transition hover:bg-muted active:scale-95"
-          >
-            {t === "apagar" ? <Delete size={20} aria-hidden="true" /> : t}
           </button>
         ))}
       </div>

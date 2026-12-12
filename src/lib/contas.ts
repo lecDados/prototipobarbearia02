@@ -240,3 +240,41 @@ export function balancoFuncionario(
     aPagar: arredondar(comissao - pegou),
   };
 }
+
+// Atendimentos concluídos (fila) que entram no balanço do barbeiro.
+export type AtendimentoFuncionario = {
+  id: string;
+  nome: string;
+  servico: string | null;
+  valor_atendimento: number | string | null;
+  concluido_em: string; // ISO
+};
+
+// Limites UTC de um intervalo de dias em São Paulo (UTC-3, sem horário de verão).
+export function limitesSaoPaulo({ inicio, fim }: { inicio: string; fim: string }) {
+  const depois = new Date(Date.parse(`${fim}T00:00:00Z`) + DIA_MS).toISOString().slice(0, 10);
+  return { de: `${inicio}T03:00:00.000Z`, ate: `${depois}T03:00:00.000Z` };
+}
+
+// Balanço com os atendimentos: Faturou = atendimentos + ajustes manuais; A pagar = comissão − vales − já pago.
+export function balancoComAtendimentos(
+  funcionarioId: string,
+  pct: number,
+  atendimentos: AtendimentoFuncionario[],
+  lancamentos: LancFuncionario[],
+  pagamentos: Pagamento[],
+  intervalo: { inicio: string; fim: string },
+) {
+  const base = balancoFuncionario(funcionarioId, pct, lancamentos, pagamentos, intervalo);
+  const deAtendimentos = atendimentos.reduce((s, a) => s + numero(a.valor_atendimento), 0);
+  const faturou = arredondar(base.faturou + deAtendimentos);
+  const comissao = arredondar((faturou * pct) / 100);
+  return {
+    faturou,
+    comissao,
+    vales: base.vales,
+    recebido: base.recebido,
+    aPagar: arredondar(comissao - base.vales - base.recebido),
+    atendimentos: atendimentos.length,
+  };
+}

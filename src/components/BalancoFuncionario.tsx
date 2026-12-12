@@ -1,9 +1,12 @@
-import { useState, type FormEvent } from "react";
-import { Minus, Plus, Trash2 } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
+import { ChevronDown, Trash2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { FiltroPeriodo } from "@/components/FiltroPeriodo";
 import { formatBRL } from "@/lib/financeiro";
 import {
-  balancoFuncionario,
+  balancoComAtendimentos,
+  limitesSaoPaulo,
+  type AtendimentoFuncionario,
   dataCurta,
   lerPorcentagem,
   lerValor,
@@ -43,10 +46,42 @@ export function BalancoFuncionario({
   const [tipo, setTipo] = useState<TipoLancFuncionario>("vale");
   const [valor, setValor] = useState("");
   const [descricao, setDescricao] = useState("");
+  const [ajusteAberto, setAjusteAberto] = useState(false);
+  const [atendimentos, setAtendimentos] = useState<AtendimentoFuncionario[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erroAtend, setErroAtend] = useState<string | null>(null);
 
   const pct = lerPorcentagem(funcionario.comissao_pct);
   const intervalo = intervaloDoPeriodo(periodo, hoje);
-  const b = balancoFuncionario(funcionario.id, pct, lancamentos, pagamentos, intervalo);
+  const { de, ate } = limitesSaoPaulo(intervalo);
+
+  // atendimentos concluídos por este barbeiro no período (RLS: só do dono)
+  useEffect(() => {
+    let vivo = true;
+    setCarregando(true);
+    supabase
+      .from("fila")
+      .select("id,nome,servico,valor_atendimento,concluido_em")
+      .eq("funcionario_id", funcionario.id)
+      .eq("status", "concluido")
+      .eq("lancamento_excluido", false)
+      .gte("concluido_em", de)
+      .lt("concluido_em", ate)
+      .order("concluido_em", { ascending: false })
+      .then(({ data, error }) => {
+        if (!vivo) return;
+        setCarregando(false);
+        setErroAtend(error ? "Não foi possível carregar os atendimentos." : null);
+        setAtendimentos(((data ?? []) as AtendimentoFuncionario[]).filter((a) => !!a.concluido_em));
+      });
+    return () => {
+      vivo = false;
+    };
+  }, [funcionario.id, de, ate]);
+
+  const b = balancoComAtendimentos(funcionario.id, pct, atendimentos, lancamentos, pagamentos, intervalo);
+  const dataHora = (iso: string) =>
+    new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const doPeriodo = lancamentos
     .filter((l) => l.funcionario_id === funcionario.id && l.data.slice(0, 10) >= intervalo.inicio && l.data.slice(0, 10) <= intervalo.fim)
     .sort((a, c) => c.data.localeCompare(a.data));
@@ -84,13 +119,14 @@ export function BalancoFuncionario({
           <dd className="mt-1 text-base font-semibold text-primary">{formatBRL(b.comissao)}</dd>
         </div>
         <div className="rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">Pegou (vales + pagos)</dt>
-          <dd className="mt-1 text-base font-semibold">−{formatBRL(b.pegou)}</dd>
-          <p className="mt-0.5 text-[11px] text-muted-foreground">
-            vales {formatBRL(b.vales)} · pagos {formatBRL(b.recebido)}
-          </p>
+          <dt className="text-muted-foreground">Vales</dt>
+          <dd className="mt-1 text-base font-semibold">−{formatBRL(b.vales)}</dd>
         </div>
         <div className="rounded-2xl bg-secondary p-3">
+          <dt className="text-muted-foreground">Já pago</dt>
+          <dd className="mt-1 text-base font-semibold">−{formatBRL(b.recebido)}</dd>
+        </div>
+        <div className="col-span-2 rounded-2xl bg-secondary p-3">
           <dt className="text-muted-foreground">{b.aPagar >= 0 ? "A pagar" : "Ele deve"}</dt>
           <dd className={`mt-1 text-base font-semibold ${b.aPagar >= 0 ? "text-success" : "text-destructive"}`}>
             {formatBRL(Math.abs(b.aPagar))}
@@ -107,25 +143,33 @@ export function BalancoFuncionario({
         Usar {formatBRL(Math.max(0, b.aPagar))} no pagamento
       </button>
 
-      <form onSubmit={enviar} className="space-y-2 border-t border-border pt-3">
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-secondary p-1" role="group" aria-label="Tipo de lançamento">
-          {([
-            { id: "vale", rotulo: "Vale (−)", Icone: Minus },
-            { id: "faturamento", rotulo: "Faturamento (+)", Icone: Plus },
-          ] as const).map(({ id, rotulo, Icone }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={tipo === id}
-              onClick={() => setTipo(id)}
-              className={`flex h-8 items-center justify-center gap-1 rounded-full text-xs font-medium transition ${
-                tipo === id ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"
-              }`}
-            >
-              <Icone size={12} aria-hidden="true" /> {rotulo}
-            </button>
-          ))}
+      <div className="space-y-2 border-t border-border pt-3">
+        <div className="flex items-center justify-between text-xs">
+          <p className="text-sm font-semibold">Serviços atendidos</p>
+          <span className="text-muted-foreground">{carregando ? "Carregando…" : `${b.atendimentos} atendimento${b.atendimentos === 1 ? "" : "s"}`}</span>
         </div>
+        {erroAtend && <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">{erroAtend}</p>}
+        {!carregando && atendimentos.length === 0 && !erroAtend ? (
+          <p className="rounded-xl bg-secondary px-3 py-3 text-center text-xs text-muted-foreground">Nenhum atendimento neste período.</p>
+        ) : (
+          <ul className="max-h-56 space-y-1.5 overflow-y-auto text-xs" aria-label="Serviços atendidos">
+            {atendimentos.map((at) => {
+              const v = numero(at.valor_atendimento);
+              return (
+                <li key={at.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-xl bg-secondary px-3 py-2">
+                  <span className="truncate font-medium">{at.nome}</span>
+                  <strong className="text-right">{formatBRL(v)}</strong>
+                  <span className="truncate text-muted-foreground">{dataHora(at.concluido_em)} · {at.servico || "Serviço"}</span>
+                  <span className="text-right text-primary">{formatBRL(Math.round(v * pct) / 100)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+
+      <form onSubmit={enviar} className="space-y-2 border-t border-border pt-3">
+        <p className="text-sm font-semibold">{tipo === "vale" ? "Adicionar vale" : "Ajuste de faturamento"}</p>
         <div className="grid grid-cols-[7rem_1fr] gap-2">
           <input
             inputMode="decimal"
@@ -137,7 +181,7 @@ export function BalancoFuncionario({
           />
           <input
             maxLength={60}
-            placeholder={tipo === "vale" ? "Motivo (ex.: marmita)" : "Descrição (ex.: sábado)"}
+            placeholder={tipo === "vale" ? "Motivo (ex.: marmita)" : "Motivo do ajuste"}
             aria-label="Descrição"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
@@ -149,7 +193,20 @@ export function BalancoFuncionario({
           disabled={ocupado || lerValor(valor) <= 0}
           className="h-10 w-full rounded-full bg-secondary text-xs font-semibold transition hover:bg-muted disabled:opacity-50"
         >
-          {tipo === "vale" ? "Adicionar vale" : "Adicionar faturamento"}
+          {tipo === "vale" ? "Adicionar vale" : "Adicionar ajuste"}
+        </button>
+        <button
+          type="button"
+          aria-expanded={ajusteAberto}
+          onClick={() => {
+            const abrir = !ajusteAberto;
+            setAjusteAberto(abrir);
+            setTipo(abrir ? "faturamento" : "vale");
+          }}
+          className="flex min-h-9 w-full items-center justify-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
+        >
+          {ajusteAberto ? "Voltar para vale" : "Ajuste de faturamento"}
+          <ChevronDown size={12} className={ajusteAberto ? "rotate-180" : ""} aria-hidden="true" />
         </button>
       </form>
 
@@ -158,7 +215,7 @@ export function BalancoFuncionario({
           {doPeriodo.map((l) => (
             <li key={l.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2">
               <span className="w-12 shrink-0 text-muted-foreground">{dataCurta(l.data)}</span>
-              <span className="min-w-0 flex-1 truncate">{l.descricao || (l.tipo === "vale" ? "Vale" : "Faturamento")}</span>
+              <span className="min-w-0 flex-1 truncate">{l.descricao || (l.tipo === "vale" ? "Vale" : "Ajuste de faturamento")}</span>
               <strong className={l.tipo === "vale" ? "text-destructive" : "text-success"}>
                 {l.tipo === "vale" ? "−" : "+"}
                 {formatBRL(numero(l.valor))}
