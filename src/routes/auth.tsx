@@ -27,7 +27,7 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => {
-      if (data.user) void navigate({ to: "/fila", replace: true });
+      if (data.user) void navigate({ to: "/dashboard", replace: true });
     });
   }, [navigate]);
 
@@ -38,7 +38,7 @@ function AuthPage() {
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg("E-mail ou senha incorretos.");
-      else navigate({ to: "/fila", replace: true });
+      else navigate({ to: "/dashboard", replace: true });
     } else {
       const { error } = await supabase.auth.signUp({
         email,
@@ -53,7 +53,7 @@ function AuthPage() {
   async function google() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/auth` });
     if (r.error) setMsg("Não foi possível entrar com Google.");
-    else if (!r.redirected) navigate({ to: "/fila" });
+    else if (!r.redirected) navigate({ to: "/dashboard" });
   }
 
   return (
