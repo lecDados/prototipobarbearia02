@@ -1,5 +1,5 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { ClientOnly, Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays, Clock3, Crown, Menu, PanelRightClose, PanelRightOpen, Search, Scissors, Users, X } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { useFinanceiro } from "@/hooks/use-financeiro";
@@ -39,7 +39,7 @@ class Seguro extends Component<{ fallback: ReactNode; children: ReactNode }, { e
 
 function ComAgenda({ render }: { render: (agenda?: ReturnType<typeof useDashboard>) => ReactNode }) {
   const fallback = render(undefined);
-  return <Seguro fallback={fallback}><Suspense fallback={fallback}><ComAgendaInterno render={render} /></Suspense></Seguro>;
+  return <ClientOnly fallback={fallback}><Seguro fallback={fallback}><Suspense fallback={fallback}><ComAgendaInterno render={render} /></Suspense></Seguro></ClientOnly>;
 }
 function ComAgendaInterno({ render }: { render: (agenda?: ReturnType<typeof useDashboard>) => ReactNode }) {
   return <>{render(useDashboard())}</>;
@@ -302,6 +302,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
       const timer = setTimeout(() => setSaudacao(false), 6500);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, []);
   useEffect(() => setMenuAberto(false), [path]);
   const [chatAberto, setChatAberto] = useState(false);
@@ -340,7 +341,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
           <div className="desktop-scroll" aria-label="Conteúdo do painel">
             {dashboard && <DesktopDashboard agenda={agenda} financeiro={financeiro} />}
             <div className="desktop-page-content">{children}</div>
-            {dashboard && <div className="desktop-dashboard-wallet"><section className="desktop-glass flex items-center justify-between gap-4 p-6"><p className="text-sm text-muted-foreground">Saldo da carteira</p><strong className="desktop-key-number">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></section><Lancamentos financeiro={financeiro} /></div></>}
+            {dashboard && <div className="desktop-dashboard-wallet"><section className="desktop-glass flex items-center justify-between gap-4 p-6"><p className="text-sm text-muted-foreground">Saldo da carteira</p><strong className="desktop-key-number">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></section><Lancamentos financeiro={financeiro} /></div>}
           </div>
         </div>
       </div>
@@ -350,7 +351,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
         {largo && chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} /></div>}
       </div>}
       {showChat && !largo && <Dialog open={chatAberto} onOpenChange={setChatAberto}><DialogContent className="desktop-chat-sheet"><DialogTitle className="sr-only">Chat do Wako</DialogTitle><DialogDescription className="sr-only">Assistente pessoal</DialogDescription><ChatWako messages={messages} onSend={enviar} /></DialogContent></Dialog>}
-      {!dashboard && lancAberto && <><Button variant="ghost" aria-label="Fechar painel de lançamentos" className="desktop-panel-scrim" onClick={alternarLanc} /><div className="desktop-ledger-panel desktop-glass" aria-label="Lançamentos"><div className="flex justify-end"><Button variant="ghost" size="icon" aria-label="Fechar lançamentos" onClick={alternarLanc}><X size={18} /></Button></div><Lancamentos financeiro={financeiro} /></div>}
+      {!dashboard && lancAberto && <><Button variant="ghost" aria-label="Fechar painel de lançamentos" className="desktop-panel-scrim" onClick={alternarLanc} /><div className="desktop-ledger-panel desktop-glass" aria-label="Lançamentos"><div className="flex justify-end"><Button variant="ghost" size="icon" aria-label="Fechar lançamentos" onClick={alternarLanc}><X size={18} /></Button></div><Lancamentos financeiro={financeiro} /></div></>}
     </div>;
   }} />;
 }

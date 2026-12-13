@@ -581,3 +581,6 @@ body:has(.desktop-workspace) [role="dialog"] :is(.bg-card, .bg-surface-dark) { b
   .desktop-page-content :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
   .desktop-page-content .divide-y > div { border: 1px solid var(--desktop-rim); border-radius: 16px; margin-top: 8px; padding: 12px; }
 }
+/* Radix centers with the individual translate property; drawers must reset it as well as transform. */
+body:has(.desktop-workspace) :is(.desktop-menu-dialog, .desktop-chat-sheet) { translate: none; animation: none; }
+body:has(.desktop-workspace) [role="dialog"] > button:last-child { top: 8px; right: 8px; display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; }
