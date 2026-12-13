@@ -368,7 +368,7 @@
   display: none !important;
 }
 
-/* Desktop-only glass theme. The original phone and public-page tokens remain unchanged. */
+/* Management-only glass theme. Public and welcome pages keep their own tokens. */
 @theme inline {
   --color-desktop-glass: var(--desktop-glass);
   --color-desktop-glass-raised: var(--desktop-glass-raised);
@@ -380,8 +380,8 @@
   --desktop-glass-raised: oklch(1 0 0 / 9%);
   --desktop-rim: oklch(1 0 0 / 16%);
   --desktop-rim-top: oklch(0.88 0.035 274 / 42%);
-  --desktop-lime: oklch(0.925 0.103 111);
-  --desktop-lavender: oklch(0.88 0.037 274);
+  --desktop-lime: #E8ED99;
+  --desktop-lavender: #CFD6F0;
   --desktop-text: oklch(0.96 0.004 106);
   --desktop-muted: oklch(0.72 0 0);
   --desktop-window: oklch(0.22 0 0 / 64%);
@@ -389,7 +389,7 @@
   --desktop-lime-haze: oklch(0.925 0.103 111 / 7%);
   --desktop-lavender-haze: oklch(0.88 0.037 274 / 6%);
 }
-@media (min-width: 768px) {
+@media all {
   .desktop-workspace {
     --primary: var(--desktop-lime);
     --primary-foreground: var(--desktop-canvas);
@@ -489,7 +489,7 @@
   .desktop-workspace .desktop-page-content > div > div:first-child { margin-top: 0; }
   /* Radix portals inherit this theme only while the management glass window is mounted. */
   body:has(.desktop-workspace) [data-radix-popper-content-wrapper], body:has(.desktop-workspace) [role="dialog"] { --background: var(--desktop-dialog); --foreground: var(--desktop-text); --popover: var(--desktop-dialog); --popover-foreground: var(--desktop-text); --border: var(--desktop-rim); --input: var(--desktop-rim); --primary: var(--desktop-lime); --primary-foreground: var(--desktop-canvas); --muted-foreground: var(--desktop-muted); }
-  body:has(.desktop-workspace) [role="dialog"] { border-color: var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 24px; background: var(--desktop-dialog); color: var(--desktop-text); backdrop-filter: blur(20px); box-shadow: none; }
+  body:has(.desktop-workspace) [role="dialog"] { --card: var(--desktop-glass); --secondary: var(--desktop-glass-raised); --surface-dark: var(--desktop-glass); --success: var(--desktop-lime); max-width: calc(100vw - 24px); max-height: 90dvh; overflow-y: auto; border-color: var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 24px; background: var(--desktop-dialog); color: var(--desktop-text); backdrop-filter: blur(20px); box-shadow: none; }
   body:has(.desktop-workspace) [role="dialog"] .bg-gradient-brand { background: var(--desktop-glass-raised); color: var(--desktop-text); border: 1px solid var(--desktop-rim); }
   .desktop-add-dialog form { margin-top: 0; border: 0; padding: 0; background: transparent; box-shadow: none; }
   .desktop-add-dialog form > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -510,7 +510,7 @@
   .desktop-scroll { padding: 18px; }
   .desktop-topbar { padding: 0 18px; }
   .desktop-overview-card { padding: 20px; }
-  .desktop-dashboard-cards { grid-template-columns: minmax(0, 1fr); }
+  .desktop-dashboard-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
   .desktop-overview-card { min-height: 330px; }
 }
 @media (min-width: 1024px) and (max-width: 1399px) {
@@ -520,4 +520,64 @@
   .desktop-queue-row > button { grid-column: 3; grid-row: 1 / 3; }
   .desktop-queue-row > span:first-child { grid-row: 1 / 3; }
   .desktop-queue-row > div { grid-column: 2; }
+}
+
+/* Shared drawers and touch layouts, scoped to the mounted management workspace. */
+.desktop-mobile-brand { display: none; }
+.desktop-panel-scrim { position: fixed; inset: 0; z-index: 39; width: 100%; height: 100%; border-radius: 0; background: var(--desktop-window); }
+body:has(.desktop-workspace) .desktop-menu-dialog { position: fixed; inset: 12px auto 12px 12px; display: flex; width: min(320px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); flex-direction: column; gap: 0; padding: 0; transform: none; overflow: hidden; }
+.desktop-menu-dialog .desktop-logo { justify-content: flex-start; padding: 0 20px; }
+.desktop-menu-dialog .desktop-navigation { padding: 20px 16px; }
+.desktop-menu-dialog .desktop-nav-item { justify-content: flex-start; min-height: 44px; }
+.desktop-menu-dialog .desktop-plan { margin: auto 16px 16px; }
+body:has(.desktop-workspace) .desktop-chat-sheet { inset: 12px 12px 12px auto; display: flex; width: min(400px, calc(100vw - 24px)); height: calc(100dvh - 24px); max-height: calc(100dvh - 24px); padding: 0; transform: none; overflow: hidden; }
+.desktop-chat-sheet > section { border: 0; border-radius: 24px; background: var(--desktop-dialog); }
+body:has(.desktop-workspace) [role="dialog"] :is(.bg-card, .bg-surface-dark) { background: var(--desktop-glass); border-color: var(--desktop-rim); }
+.desktop-workspace .fixed > form.glass-panel { max-height: 90dvh; overflow-y: auto; border-radius: 24px; }
+.desktop-workspace .fixed:has(> form.glass-panel) { padding: 12px; }
+@media (max-width: 1023px) {
+  .desktop-summary-strip { gap: 10px; }
+  .desktop-summary-strip article { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; }
+  .desktop-summary-strip p { font-size: 12px; }
+  .desktop-workspace :is(button, [role="button"], .desktop-nav-item), body:has(.desktop-workspace) [role="dialog"] button { min-height: 44px; }
+  .desktop-workspace button:has(> svg:only-child), body:has(.desktop-workspace) [role="dialog"] button:has(> svg:only-child) { min-width: 44px; }
+  .desktop-chat-sheet > section > div:last-child { flex-shrink: 0; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+  .desktop-chat-sheet > section > div:first-child { padding-top: max(12px, env(safe-area-inset-top)); background: var(--desktop-glass); color: var(--desktop-text); }
+}
+@media (max-width: 767px) {
+  .desktop-workspace { padding: 8px; }
+  .desktop-window { grid-template-columns: minmax(0, 1fr); border-radius: 24px; }
+  .desktop-sidebar { display: none; }
+  .desktop-topbar { height: 68px; gap: 4px; padding: 0 8px; }
+  .desktop-mobile-brand { display: flex; min-width: 0; align-items: center; gap: 2px; }
+  .desktop-mobile-brand a { font-size: 12px; white-space: nowrap; }
+  .desktop-search, .desktop-profile-pill, .desktop-balance-label { display: none; }
+  .desktop-topbar-widgets { gap: 2px; }
+  .desktop-balance-pill { padding: 6px 8px; font-size: 11px; }
+  .desktop-topbar button[aria-label="Notificações"] { width: 44px; height: 44px; }
+  .desktop-topbar-widgets > .desktop-pill { position: absolute; right: 20px; bottom: 80px; z-index: 20; min-width: 44px; background: var(--desktop-dialog); }
+  .desktop-scroll { padding: 14px 10px 100px; }
+  .desktop-dashboard-cards { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .desktop-overview-card { min-height: 300px; padding: 18px; }
+  .desktop-queue-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .desktop-queue-row > span.desktop-pill { grid-column: 2; justify-self: start; }
+  .desktop-queue-row > button { grid-column: 3; grid-row: 1 / 3; }
+  .desktop-queue-row > span:first-child { grid-row: 1 / 3; }
+  .desktop-queue-row > div { grid-column: 2; }
+  .desktop-summary-strip { gap: 6px; }
+  .desktop-summary-strip article { padding: 10px 8px; }
+  .desktop-summary-strip p { font-size: 11px; overflow-wrap: anywhere; }
+  .desktop-workspace[data-dashboard="true"] .desktop-page-content > div > section:first-of-type,
+  .desktop-workspace[data-dashboard="true"] .desktop-page-content > div > div.md\:hidden { display: none; }
+  .desktop-wako-anchor { position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); left: auto; }
+  .desktop-wako-trigger { width: 48px; height: 48px; }
+  .desktop-wako-trigger img { width: 48px; height: 48px; }
+  .desktop-wako-bubble { top: -42px; right: 0; left: auto; width: max-content; padding: 8px 12px; }
+  .desktop-wako-introduced { display: none; }
+  body:has(.desktop-workspace) .desktop-chat-sheet { inset: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .desktop-chat-sheet > section { border-radius: 0; }
+  .desktop-ledger-panel { position: fixed; top: 12px; bottom: 12px; right: 12px; width: calc(100vw - 24px); }
+  .desktop-add-dialog form > div { grid-template-columns: minmax(0, 1fr); }
+  .desktop-page-content :is(h1, h2, h3, p) { overflow-wrap: anywhere; }
+  .desktop-page-content .divide-y > div { border: 1px solid var(--desktop-rim); border-radius: 16px; margin-top: 8px; padding: 12px; }
 }

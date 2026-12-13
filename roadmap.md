@@ -55,3 +55,10 @@
 - [x] Reaproveitar atendimento e assinaturas nos dois cards da Dashboard, preservando o restante do conteúdo.
 - [x] Verificar visual no computador, tablet e celular, chat e notificações.
 - [ ] Verificar Atender/Concluir e Adicionar cliente pelos novos cards: depende de clientes de teste aprovados.
+
+# Ajustes do painel em todas as telas
+- [ ] Estender vidro escuro ao celular, gaveta no tablet, Wako e diálogos adaptados.
+- [ ] Substituir teclado de pagamento pelo campo decimal e preservar ações.
+- [ ] Conectar balanço aos atendimentos e períodos, vales, ajustes e pagamentos.
+- [ ] Avisar atendimentos sem barbeiro em Funcionários.
+- [ ] Verificar testes e fluxos autenticados no celular, tablet e desktop.

@@ -1,4 +1,6 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FiltroPeriodo } from "@/components/FiltroPeriodo";
@@ -47,37 +49,33 @@ export function BalancoFuncionario({
   const [valor, setValor] = useState("");
   const [descricao, setDescricao] = useState("");
   const [ajusteAberto, setAjusteAberto] = useState(false);
-  const [atendimentos, setAtendimentos] = useState<AtendimentoFuncionario[]>([]);
-  const [carregando, setCarregando] = useState(true);
-  const [erroAtend, setErroAtend] = useState<string | null>(null);
 
   const pct = lerPorcentagem(funcionario.comissao_pct);
   const intervalo = intervaloDoPeriodo(periodo, hoje);
   const { de, ate } = limitesSaoPaulo(intervalo);
 
-  // atendimentos concluídos por este barbeiro no período (RLS: só do dono)
-  useEffect(() => {
-    let vivo = true;
-    setCarregando(true);
-    supabase
-      .from("fila")
-      .select("id,nome,servico,valor_atendimento,concluido_em")
-      .eq("funcionario_id", funcionario.id)
-      .eq("status", "concluido")
-      .eq("lancamento_excluido", false)
-      .gte("concluido_em", de)
-      .lt("concluido_em", ate)
-      .order("concluido_em", { ascending: false })
-      .then(({ data, error }) => {
-        if (!vivo) return;
-        setCarregando(false);
-        setErroAtend(error ? "Não foi possível carregar os atendimentos." : null);
-        setAtendimentos(((data ?? []) as AtendimentoFuncionario[]).filter((a) => !!a.concluido_em));
-      });
-    return () => {
-      vivo = false;
-    };
-  }, [funcionario.id, de, ate]);
+  const consulta = useQuery({
+    queryKey: ["atendimentos-funcionario", funcionario.id, de, ate],
+    queryFn: async () => {
+      const todos: AtendimentoFuncionario[] = [];
+      for (let inicio = 0; ; inicio += 500) {
+        const { data, error } = await supabase.from("fila")
+          .select("id,nome,servico,valor_atendimento,concluido_em")
+          .eq("funcionario_id", funcionario.id).eq("status", "concluido")
+          .eq("lancamento_excluido", false)
+          .gte("concluido_em", de).lt("concluido_em", ate)
+          .order("concluido_em", { ascending: false }).order("id")
+          .range(inicio, inicio + 499);
+        if (error) throw new Error("Não foi possível carregar os atendimentos.");
+        todos.push(...(data ?? []).flatMap((a) => a.concluido_em ? [{ ...a, concluido_em: a.concluido_em }] : []));
+        if (!data || data.length < 500) return todos;
+      }
+    },
+  });
+  const atendimentos = consulta.data ?? [];
+  const carregando = consulta.isPending;
+  const erroAtend = consulta.isError ? "Não foi possível carregar os atendimentos." : null;
+  const indisponivel = carregando || !!erroAtend || !!erro;
 
   const b = balancoComAtendimentos(funcionario.id, pct, atendimentos, lancamentos, pagamentos, intervalo);
   const dataHora = (iso: string) =>
@@ -86,10 +84,9 @@ export function BalancoFuncionario({
     .filter((l) => l.funcionario_id === funcionario.id && l.data.slice(0, 10) >= intervalo.inicio && l.data.slice(0, 10) <= intervalo.fim)
     .sort((a, c) => c.data.localeCompare(a.data));
 
-  const enviar = (e: FormEvent) => {
-    e.preventDefault();
+  const enviar = () => {
     const v = lerValor(valor);
-    if (v <= 0) return;
+    if (v <= 0 || ocupado) return;
     onAdicionar({ tipo, valor: v, descricao: descricao.trim() });
     setValor("");
     setDescricao("");
@@ -112,11 +109,11 @@ export function BalancoFuncionario({
       <dl className="grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-2xl bg-secondary p-3">
           <dt className="text-muted-foreground">Faturou</dt>
-          <dd className="mt-1 text-base font-semibold">{formatBRL(b.faturou)}</dd>
+          <dd className="mt-1 text-base font-semibold">{indisponivel ? "—" : formatBRL(b.faturou)}</dd>
         </div>
         <div className="rounded-2xl bg-secondary p-3">
           <dt className="text-muted-foreground">Comissão ({pct}%)</dt>
-          <dd className="mt-1 text-base font-semibold text-primary">{formatBRL(b.comissao)}</dd>
+          <dd className="mt-1 text-base font-semibold text-primary">{indisponivel ? "—" : formatBRL(b.comissao)}</dd>
         </div>
         <div className="rounded-2xl bg-secondary p-3">
           <dt className="text-muted-foreground">Vales</dt>
@@ -129,19 +126,19 @@ export function BalancoFuncionario({
         <div className="col-span-2 rounded-2xl bg-secondary p-3">
           <dt className="text-muted-foreground">{b.aPagar >= 0 ? "A pagar" : "Ele deve"}</dt>
           <dd className={`mt-1 text-base font-semibold ${b.aPagar >= 0 ? "text-success" : "text-destructive"}`}>
-            {formatBRL(Math.abs(b.aPagar))}
+            {indisponivel ? "—" : formatBRL(Math.abs(b.aPagar))}
           </dd>
         </div>
       </dl>
 
-      <button
+      <Button variant="ghost"
         type="button"
-        disabled={b.aPagar <= 0}
+        disabled={indisponivel || b.aPagar <= 0}
         onClick={() => onUsarValor(b.aPagar)}
         className="h-9 w-full rounded-full bg-primary/15 text-xs font-semibold text-primary ring-1 ring-primary/40 transition hover:bg-primary/25 disabled:opacity-40"
       >
         Usar {formatBRL(Math.max(0, b.aPagar))} no pagamento
-      </button>
+      </Button>
 
       <div className="space-y-2 border-t border-border pt-3">
         <div className="flex items-center justify-between text-xs">
@@ -168,7 +165,9 @@ export function BalancoFuncionario({
         )}
       </div>
 
-      <form onSubmit={enviar} className="space-y-2 border-t border-border pt-3">
+      <div className="space-y-2 border-t border-border pt-3" onKeyDown={(e) => {
+        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); enviar(); }
+      }}>
         <p className="text-sm font-semibold">{tipo === "vale" ? "Adicionar vale" : "Ajuste de faturamento"}</p>
         <div className="grid grid-cols-[7rem_1fr] gap-2">
           <input
@@ -188,14 +187,15 @@ export function BalancoFuncionario({
             className={campo}
           />
         </div>
-        <button
-          type="submit"
+        <Button variant="ghost"
+          type="button"
+          onClick={enviar}
           disabled={ocupado || lerValor(valor) <= 0}
           className="h-10 w-full rounded-full bg-secondary text-xs font-semibold transition hover:bg-muted disabled:opacity-50"
         >
           {tipo === "vale" ? "Adicionar vale" : "Adicionar ajuste"}
-        </button>
-        <button
+        </Button>
+        <Button variant="ghost"
           type="button"
           aria-expanded={ajusteAberto}
           onClick={() => {
@@ -207,8 +207,8 @@ export function BalancoFuncionario({
         >
           {ajusteAberto ? "Voltar para vale" : "Ajuste de faturamento"}
           <ChevronDown size={12} className={ajusteAberto ? "rotate-180" : ""} aria-hidden="true" />
-        </button>
-      </form>
+        </Button>
+      </div>
 
       {doPeriodo.length > 0 && (
         <ul className="max-h-40 space-y-1.5 overflow-y-auto text-xs" aria-label="Lançamentos do período">
@@ -220,7 +220,7 @@ export function BalancoFuncionario({
                 {l.tipo === "vale" ? "−" : "+"}
                 {formatBRL(numero(l.valor))}
               </strong>
-              <button
+              <Button variant="ghost"
                 type="button"
                 disabled={ocupado}
                 onClick={() => onExcluir(l)}
@@ -228,7 +228,7 @@ export function BalancoFuncionario({
                 className="text-muted-foreground transition hover:text-destructive disabled:opacity-50"
               >
                 <Trash2 size={14} aria-hidden="true" />
-              </button>
+              </Button>
             </li>
           ))}
         </ul>

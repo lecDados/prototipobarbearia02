@@ -134,7 +134,7 @@ function Servicos() {
           }
         />
 
-        <section className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
+        <section className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {services.length === 0 && (
             <p className="col-span-full py-6 text-center text-sm text-muted-foreground">
               Nenhum serviço cadastrado. Clique em "Novo serviço" para adicionar.

@@ -1,6 +1,6 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, Clock3, Crown, PanelRightClose, PanelRightOpen, Search, Scissors, Users, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, Crown, Menu, PanelRightClose, PanelRightOpen, Search, Scissors, Users, X } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { useFinanceiro } from "@/hooks/use-financeiro";
 import { useDashboard } from "@/hooks/use-dashboard";
@@ -14,6 +14,7 @@ import { Conversation, ConversationContent, ConversationScrollButton } from "@/c
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DesktopDashboard } from "@/components/DesktopDashboard";
 import { getBotReply, navigation, NotificationBell, type ChatMessage } from "@/components/AppShell";
 
@@ -292,6 +293,17 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
   const largo = useMidia("(min-width: 1024px)");
   const path = useRouterState({ select: (s) => s.location.pathname });
   const dashboard = path === "/dashboard";
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [saudacao, setSaudacao] = useState(false);
+  useEffect(() => {
+    if (localStorage.getItem("painel:wako-apresentado") !== "1") {
+      setSaudacao(true);
+      localStorage.setItem("painel:wako-apresentado", "1");
+      const timer = setTimeout(() => setSaudacao(false), 6500);
+      return () => clearTimeout(timer);
+    }
+  }, []);
+  useEffect(() => setMenuAberto(false), [path]);
   const [chatAberto, setChatAberto] = useState(false);
   const [lancAberto, setLancAberto] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([mensagemInicial]);
@@ -302,21 +314,25 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
       const text = valor.trim();
       if (text) setMessages((prev) => [...prev, { from: "user", text }, getBotReply(text, financeiro, agenda)]);
     };
+    const menu = (expandido: boolean) => <>
+      {expandido ? <Link to="/dashboard" onClick={() => setMenuAberto(false)} className="desktop-logo"><Scissors size={24} className="shrink-0" /><span className="text-sm font-semibold">Black Studio</span></Link> : <Button variant="ghost" aria-label="Expandir menu" onClick={() => setMenuAberto(true)} className="desktop-logo"><Menu size={22} /></Button>}
+      <nav aria-label={expandido ? "Menu principal" : "Menu compacto"} className="desktop-navigation">
+        {navigation.map((item) => <Link key={item.to} to={item.to} onClick={() => setMenuAberto(false)} title={item.label} aria-label={item.label} className="desktop-nav-item" activeProps={{ className: "desktop-nav-active" }}><item.icon size={18} strokeWidth={1.5} className="shrink-0" />{expandido && <span className="truncate">{item.to === "/dashboard" ? "Dashboard" : item.to === "/servicos" ? "Catálogo" : item.label}</span>}</Link>)}
+      </nav>
+      <PlanoVidro compacto={!expandido} />
+    </>;
     return <div className="desktop-workspace" data-dashboard={dashboard}>
       <div className="desktop-window">
         <aside className="desktop-sidebar" aria-label="Navegação do painel">
-          <Link to="/dashboard" className="desktop-logo" title="Black Studio"><Scissors size={24} strokeWidth={1.5} className="shrink-0" />{largo && <span className="truncate text-sm font-semibold">Black Studio</span>}</Link>
-          <nav aria-label="Menu principal" className="desktop-navigation">
-            {navigation.map((item) => <Link key={item.to} to={item.to} title={item.label} aria-label={item.label} className="desktop-nav-item" activeProps={{ className: "desktop-nav-active" }}><item.icon size={18} strokeWidth={1.5} className="shrink-0" />{largo && <span className="truncate">{item.to === "/dashboard" ? "Dashboard" : item.to === "/servicos" ? "Catálogo" : item.label}</span>}</Link>)}
-          </nav>
-          <PlanoVidro compacto={!largo} />
+          {menu(largo)}
         </aside>
         <div className="desktop-main">
           <header className="desktop-topbar">
+            <div className="desktop-mobile-brand"><Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}><Menu size={20} /></Button><Link to="/dashboard" className="text-sm font-semibold">Black Studio</Link></div>
             <div className="desktop-search" aria-hidden="true"><Search size={17} strokeWidth={1.5} /><span /></div>
             <div className="desktop-topbar-widgets">
               <div className="desktop-profile-pill"><span className="desktop-avatar h-6 w-6 text-[10px]">VB</span><span className="desktop-profile-name">Vanio Black</span></div>
-              <div className="desktop-balance-pill"><span className="text-muted-foreground">Saldo total</span><strong className="font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></div>
+              <div className="desktop-balance-pill"><span className="desktop-balance-label text-muted-foreground">Saldo total</span><strong className="font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></div>
               <NotificationBell />
               {!dashboard && <Button variant="outline" size="icon" title="Lançamentos" aria-label={lancAberto ? "Fechar lançamentos" : "Abrir lançamentos"} aria-expanded={lancAberto} onClick={alternarLanc} className="desktop-pill h-9 w-9 shrink-0">{lancAberto ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}</Button>}
             </div>
@@ -324,15 +340,17 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
           <div className="desktop-scroll" aria-label="Conteúdo do painel">
             {dashboard && <DesktopDashboard agenda={agenda} financeiro={financeiro} />}
             <div className="desktop-page-content">{children}</div>
-            {dashboard && <div className="desktop-dashboard-wallet"><section className="desktop-glass flex items-center justify-between gap-4 p-6"><p className="text-sm text-muted-foreground">Saldo da carteira</p><strong className="desktop-key-number">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></section><Lancamentos financeiro={financeiro} /></div>}
+            {dashboard && <div className="desktop-dashboard-wallet"><section className="desktop-glass flex items-center justify-between gap-4 p-6"><p className="text-sm text-muted-foreground">Saldo da carteira</p><strong className="desktop-key-number">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></section><Lancamentos financeiro={financeiro} /></div></>}
           </div>
         </div>
       </div>
+      <Dialog open={menuAberto} onOpenChange={setMenuAberto}><DialogContent className="desktop-menu-dialog"><DialogTitle className="sr-only">Menu do painel</DialogTitle><DialogDescription className="sr-only">Black Studio</DialogDescription>{menu(true)}</DialogContent></Dialog>
       {showChat && <div className="desktop-wako-anchor">
-        <Button variant="ghost" aria-label={chatAberto ? "Fechar chat do Wako" : "Abrir chat do Wako"} aria-expanded={chatAberto} onClick={() => setChatAberto((v) => !v)} className="desktop-wako-trigger"><img src={wakoImg} alt="Wako" draggable={false} /><span className="desktop-glass desktop-wako-bubble">Oi, eu sou o Wako</span></Button>
-        {chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} /></div>}
+        <Button variant="ghost" aria-label={chatAberto ? "Fechar chat do Wako" : "Abrir chat do Wako"} aria-expanded={chatAberto} onClick={() => { setSaudacao(false); setChatAberto((v) => !v); }} className="desktop-wako-trigger"><img src={wakoImg} alt="Wako" draggable={false} /><span className={`desktop-glass desktop-wako-bubble ${saudacao ? "" : "desktop-wako-introduced"}`}>Oi, eu sou o Wako</span></Button>
+        {largo && chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} /></div>}
       </div>}
-      {!dashboard && lancAberto && <div className="desktop-ledger-panel desktop-glass" aria-label="Lançamentos"><div className="flex justify-end"><Button variant="ghost" size="icon" aria-label="Fechar lançamentos" onClick={alternarLanc}><X size={18} /></Button></div><Lancamentos financeiro={financeiro} /></div>}
+      {showChat && !largo && <Dialog open={chatAberto} onOpenChange={setChatAberto}><DialogContent className="desktop-chat-sheet"><DialogTitle className="sr-only">Chat do Wako</DialogTitle><DialogDescription className="sr-only">Assistente pessoal</DialogDescription><ChatWako messages={messages} onSend={enviar} /></DialogContent></Dialog>}
+      {!dashboard && lancAberto && <><Button variant="ghost" aria-label="Fechar painel de lançamentos" className="desktop-panel-scrim" onClick={alternarLanc} /><div className="desktop-ledger-panel desktop-glass" aria-label="Lançamentos"><div className="flex justify-end"><Button variant="ghost" size="icon" aria-label="Fechar lançamentos" onClick={alternarLanc}><X size={18} /></Button></div><Lancamentos financeiro={financeiro} /></div>}
     </div>;
   }} />;
 }

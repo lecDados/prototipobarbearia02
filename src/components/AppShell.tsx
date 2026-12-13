@@ -62,9 +62,10 @@ export function AppShell({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [whatsPro, setWhatsPro] = useState(false);
-  // Em telas >= 768px o painel vira um "sistema" em tela cheia; abaixo disso fica como sempre foi.
+  // All management widths share one glass shell; the welcome page retains its legacy presentation.
   const desktop = useMidia("(min-width: 768px)");
-  if (desktop) return <main className="relative h-dvh overflow-hidden"><DesktopShell showChat={showChat}>{children}</DesktopShell></main>;
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  if (desktop || path !== "/") return <main className="relative h-dvh overflow-hidden"><DesktopShell showChat={showChat}>{children}</DesktopShell></main>;
   return (
     <main className="relative min-h-screen overflow-hidden px-4 pb-12 pt-4 sm:px-7 lg:px-10">
       <header className="relative z-40 mx-auto flex max-w-7xl items-center justify-between">

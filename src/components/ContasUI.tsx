@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { Banknote, Check, History, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { BalancoFuncionario } from "@/components/BalancoFuncionario";
 import { formatBRL } from "@/lib/financeiro";
 import {
@@ -60,7 +61,7 @@ export function CartaoTotal({
       </p>
       <div className="mt-6 grid grid-cols-3 gap-3">
         {acoes.map(({ rotulo, Icone, onClick, destaque }) => (
-          <button
+          <Button variant="ghost"
             key={rotulo}
             type="button"
             onClick={onClick}
@@ -74,7 +75,7 @@ export function CartaoTotal({
               <Icone size={20} aria-hidden="true" />
             </span>
             {rotulo}
-          </button>
+          </Button>
         ))}
       </div>
     </section>
@@ -103,7 +104,7 @@ export function Abas<T extends string>({
       style={{ gridTemplateColumns: `repeat(${opcoes.length}, minmax(0, 1fr))` }}
     >
       {opcoes.map((o) => (
-        <button
+        <Button variant="ghost"
           key={o.id}
           type="button"
           role="tab"
@@ -114,7 +115,7 @@ export function Abas<T extends string>({
           }`}
         >
           {o.rotulo}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -164,25 +165,25 @@ export function LinhaConta({
       </div>
       <div className="mt-3 flex items-center justify-end gap-2">
         {sit === "paga" ? (
-          <button
+          <Button variant="ghost"
             type="button"
             disabled={ocupado}
             onClick={onReabrir}
             className="inline-flex h-9 items-center gap-1.5 rounded-full bg-secondary px-4 text-xs font-medium text-foreground transition hover:bg-muted disabled:opacity-50"
           >
             <RotateCcw size={14} aria-hidden="true" /> Reabrir
-          </button>
+          </Button>
         ) : (
-          <button
+          <Button variant="ghost"
             type="button"
             disabled={ocupado}
             onClick={onPagar}
             className="bg-gradient-brand inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-primary-foreground transition active:scale-[0.97] disabled:opacity-50"
           >
             <Check size={14} aria-hidden="true" /> Marcar como paga
-          </button>
+          </Button>
         )}
-        <button
+        <Button variant="ghost"
           type="button"
           disabled={ocupado}
           onClick={onExcluir}
@@ -191,7 +192,7 @@ export function LinhaConta({
           className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground transition hover:bg-destructive/15 hover:text-destructive disabled:opacity-50"
         >
           <Trash2 size={15} aria-hidden="true" />
-        </button>
+        </Button>
       </div>
     </li>
   );
@@ -218,7 +219,7 @@ export function LinhaPagamento({
         </p>
       </div>
       <p className="text-sm font-semibold">−{formatBRL(numero(pagamento.valor))}</p>
-      <button
+      <Button variant="ghost"
         type="button"
         disabled={ocupado}
         onClick={onExcluir}
@@ -227,7 +228,7 @@ export function LinhaPagamento({
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition hover:bg-destructive/15 hover:text-destructive disabled:opacity-50"
       >
         <Trash2 size={15} aria-hidden="true" />
-      </button>
+      </Button>
     </li>
   );
 }
@@ -357,9 +358,9 @@ export function FormNovaConta({
         onChange={(e) => setValor(e.target.value)}
         className={campo}
       />
-      <button type="submit" disabled={ocupado} className={botaoPrincipal}>
+      <Button variant="ghost" type="submit" disabled={ocupado} className={botaoPrincipal}>
         {ocupado ? "Salvando…" : "Salvar conta"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -408,7 +409,7 @@ export function FormPagarFuncionario({
         {funcionarios.map((f) => {
           const ativo = f.id === selecionado;
           return (
-            <button
+            <Button variant="ghost"
               key={f.id}
               type="button"
               aria-pressed={ativo}
@@ -425,7 +426,7 @@ export function FormPagarFuncionario({
               <span className={`w-full truncate text-center ${ativo ? "text-foreground" : "text-muted-foreground"}`}>
                 {f.name.split(" ")[0]}
               </span>
-            </button>
+            </Button>
           );
         })}
         <Link to="/funcionarios" className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-xs text-muted-foreground">
@@ -454,7 +455,7 @@ export function FormPagarFuncionario({
             placeholder="0,00"
             aria-label="Valor do pagamento"
             value={texto}
-            onChange={(e) => setTexto(e.target.value.replace(/[^\d.,]/g, ""))}
+            onChange={(e) => setTexto(e.target.value)}
             className="h-16 w-full min-w-0 bg-transparent text-center text-4xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/50"
           />
         </label>
@@ -463,6 +464,7 @@ export function FormPagarFuncionario({
 
             {funcionario && (
         <BalancoFuncionario
+          key={funcionario.id}
           funcionario={funcionario}
           lancamentos={lancamentos}
           pagamentos={pagamentos}
@@ -480,7 +482,7 @@ export function FormPagarFuncionario({
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de pagamento">
         {tiposPagamento.map((t) => (
-          <button
+          <Button variant="ghost"
             key={t.id}
             type="button"
             aria-pressed={tipo === t.id}
@@ -490,26 +492,26 @@ export function FormPagarFuncionario({
             }`}
           >
             {t.rotulo}
-          </button>
+          </Button>
         ))}
       </div>
 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Valores rápidos">
         {valoresRapidos.map((v) => (
-          <button
+          <Button variant="ghost"
             key={v}
             type="button"
             onClick={() => setTexto(String(v))}
             className="h-8 rounded-full bg-secondary px-3.5 text-xs font-medium transition hover:bg-muted"
           >
             R$ {v.toLocaleString("pt-BR")}
-          </button>
+          </Button>
         ))}
       </div>
 
-      <button type="submit" disabled={!podePagar} className={botaoPrincipal}>
+      <Button variant="ghost" type="submit" disabled={!podePagar} className={botaoPrincipal}>
         {ocupado ? "Registrando…" : valor > 0 ? `Pagar ${formatBRL(valor)}` : "Pagar"}
-      </button>
+      </Button>
     </form>
   );
 }

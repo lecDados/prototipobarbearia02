@@ -33,6 +33,7 @@ const inputClass =
 const db = supabase as any;
 
 function Funcionarios() {
+  const [semBarbeiro, setSemBarbeiro] = useState(0);
   const [team, setTeam] = useState<Employee[]>([]);
   const [open, setOpen] = useState(false);
     const [form, setForm] = useState(emptyForm);
@@ -40,6 +41,9 @@ function Funcionarios() {
   const [pctEdit, setPctEdit] = useState("");
 
   useEffect(() => {
+    supabase.from("fila").select("id", { count: "exact", head: true })
+      .eq("status", "concluido").is("funcionario_id", null)
+      .then(({ count, error }) => { if (!error) setSemBarbeiro(count ?? 0); });
     db.from("funcionarios")
       .select("*")
       .order("created_at")
@@ -101,6 +105,7 @@ function Funcionarios() {
             </PrimaryButton>
           }
         />
+        {semBarbeiro > 0 && <p role="status" className="mt-4 text-xs text-muted-foreground">{semBarbeiro} atendimentos sem barbeiro</p>}
         <section className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {team.map((p, i) => (
             <article key={p.id} className="glass-panel animate-float-in group relative rounded-lg border border-border p-5 text-center shadow-soft" style={{ animationDelay: `${i * 70}ms` }}>

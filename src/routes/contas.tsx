@@ -42,7 +42,7 @@ const abas: { id: Aba; rotulo: string }[] = [
   { id: "pagamentos", rotulo: "Pagamentos" },
 ];
 
-const dialogo = "max-h-[92svh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-[28px] border-0 bg-card p-5 sm:p-6";
+const dialogo = "max-h-[90dvh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto rounded-[28px] border-0 bg-card p-5 sm:p-6";
 
 function Contas() {
   const hoje = diaSaoPaulo();
@@ -66,7 +66,7 @@ function Contas() {
       const [c, p, f, l] = await Promise.all([
       db.from("contas").select("*").order("due_date"),
       db.from("pagamentos_funcionarios").select("*").order("pago_em", { ascending: false }).order("created_at", { ascending: false }),
-      db.from("funcionarios").select("id, name, role").order("name"),      db.from("funcionarios").select("*").order("name"),
+      db.from("funcionarios").select("id,name,role,comissao_pct").order("name"),
       db.from("lancamentos_funcionarios").select("*").order("data", { ascending: false }).order("created_at", { ascending: false }),
     ]);
     if (c.error) setErro("Não foi possível carregar as contas: " + c.error.message);
@@ -155,10 +155,7 @@ function Contas() {
           .select(),
       `Pagamento de ${formatBRL(p.valor)} a ${p.funcionario.name} registrado.`,
     );
-    if (ok) {
-      setAbrirPagamento(false);
-      setAba("pagamentos");
-    }
+    if (ok) setAba("pagamentos");
   };
 
     const adicionarLancFunc = (l: { funcionario: Funcionario; tipo: TipoLancFuncionario; valor: number; descricao: string }) =>
@@ -278,6 +275,8 @@ function Contas() {
             <DialogTitle className="text-xl font-semibold">Pagar funcionário</DialogTitle>
             <DialogDescription>Escolha quem recebe, o tipo e o valor.</DialogDescription>
           </DialogHeader>
+          {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
+          {aviso && <p role="status" className="text-sm text-primary">{aviso}</p>}
           <FormPagarFuncionario
             funcionarios={funcionarios}
             ocupado={ocupado}
