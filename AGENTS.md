@@ -41,3 +41,4 @@
 
 - Employee balances read paginated completed attendance through the authenticated browser client and existing owner RLS, with São Paulo period bounds, so queue records stay authoritative without schema or public-queue changes.
 - Menu notification dots and the bell share one AppShell notification context; match each alert to its menu destination so dismissals update all menu presentations together without changing alert sources.
+- Wako's rotating bubble derives stock from the inventory's existing threshold, goals from shared planning state, and financial warnings from owner-visible paid bills/staff payments versus ledger income; never use demo bills or reserved funds as spending. Keep its timer pausable and reduced-motion aware.

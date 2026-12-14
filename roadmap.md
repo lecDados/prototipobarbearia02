@@ -1,5 +1,9 @@
 # Fila online
 
+# Avisos do Wako
+- [ ] Alternar estoque baixo, metas atingidas e gastos maiores que ganhos no balão a cada três minutos.
+- [ ] Verificar regras e alternância, pausa e celular sem alterar registros reais.
+
 - [ ] Receber pedidos de plano pela fila pública com validação, preço do servidor e bloqueio de pendente duplicado.
 - [ ] Substituir os assinantes fictícios por registros da conta, com confirmação, recusa, exclusão e mensagem de pagamento pelo WhatsApp.
 - [ ] Verificar o pedido público e a confirmação do barbeiro de ponta a ponta.
