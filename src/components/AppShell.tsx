@@ -28,6 +28,7 @@ import { useDashboard } from "@/hooks/use-dashboard";
 import { horaReserva } from "@/lib/fila-horarios";
 
 import { DesktopShell, useMidia } from "@/components/DesktopShell";
+import { MenuNotificationDot, NotificationsProvider, useNotifications } from "@/components/MenuNotifications";
 import { useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import {
   Conversation,
@@ -54,6 +55,16 @@ export const navigation = [
 ] as const;
 
 export function AppShell({
+  children,
+  showChat = true,
+}: {
+  children: ReactNode;
+  showChat?: boolean;
+}) {
+  return <NotificationsProvider><AppShellContent showChat={showChat}>{children}</AppShellContent></NotificationsProvider>;
+}
+
+function AppShellContent({
   children,
   showChat = true,
 }: {
@@ -134,7 +145,7 @@ export function AppShell({
               activeProps={{ className: "bg-gradient-brand text-primary-foreground shadow-glow" }}
               inactiveProps={{ className: "text-foreground hover:bg-secondary/70" }}
             >
-              <item.icon size={19} className="mr-3" />
+              <span className="relative mr-3 shrink-0"><item.icon size={19} /><MenuNotificationDot path={item.to} /></span>
               {item.label}
             </Link>
           ))}
@@ -263,21 +274,9 @@ function FlowLines() {
   );
 }
 
-type Notification = { id: string; title: string; detail: string; tone: "stock" | "bill" };
-
-const initialNotifications: Notification[] = [
-  { id: "n1", title: "Estoque crítico", detail: "Lâminas descartáveis: apenas 3 un. restantes.", tone: "stock" },
-  { id: "n2", title: "Estoque baixo", detail: "Óleo para barba: apenas 6 un. restantes.", tone: "stock" },
-  { id: "n3", title: "Despesa a pagar", detail: "Aluguel — vence dia 05/10.", tone: "bill" },
-  { id: "n4", title: "Despesa a pagar", detail: "Conta de luz — vence dia 08/10.", tone: "bill" },
-  { id: "n5", title: "Despesa a pagar", detail: "Conta de água — vence dia 10/10.", tone: "bill" },
-];
-
 export function NotificationBell() {
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
-
-  const dismiss = (id: string) => setNotifications((prev) => prev.filter((n) => n.id !== id));
+  const { notifications, dismiss } = useNotifications();
 
   return (
     <div className="relative">

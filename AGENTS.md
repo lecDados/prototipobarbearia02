@@ -40,3 +40,4 @@
 - Scope management theme overrides and portal styling to the mounted glass workspace at every width so public pages keep their own theme.
 
 - Employee balances read paginated completed attendance through the authenticated browser client and existing owner RLS, with São Paulo period bounds, so queue records stay authoritative without schema or public-queue changes.
+- Menu notification dots and the bell share one AppShell notification context; match each alert to its menu destination so dismissals update all menu presentations together without changing alert sources.

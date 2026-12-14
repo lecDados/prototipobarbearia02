@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DesktopDashboard } from "@/components/DesktopDashboard";
 import { getBotReply, navigation, NotificationBell, type ChatMessage } from "@/components/AppShell";
+import { MenuNotificationDot } from "@/components/MenuNotifications";
 
 /** true só no navegador e quando a largura bate com a media query. */
 export function useMidia(query: string) {
@@ -318,7 +319,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
     const menu = (expandido: boolean) => <>
       {expandido ? <Link to="/dashboard" onClick={() => setMenuAberto(false)} className="desktop-logo"><Scissors size={24} className="shrink-0" /><span className="text-sm font-semibold">Black Studio</span></Link> : <Button variant="ghost" aria-label="Expandir menu" onClick={() => setMenuAberto(true)} className="desktop-logo"><Menu size={22} /></Button>}
       <nav aria-label={expandido ? "Menu principal" : "Menu compacto"} className="desktop-navigation">
-        {navigation.map((item) => <Link key={item.to} to={item.to} onClick={() => setMenuAberto(false)} title={item.label} aria-label={item.label} className="desktop-nav-item" activeProps={{ className: "desktop-nav-active" }}><item.icon size={18} strokeWidth={1.5} className="shrink-0" />{expandido && <span className="truncate">{item.to === "/dashboard" ? "Dashboard" : item.to === "/servicos" ? "Catálogo" : item.label}</span>}</Link>)}
+        {navigation.map((item) => <Link key={item.to} to={item.to} onClick={() => setMenuAberto(false)} title={item.label} aria-label={item.label} className="desktop-nav-item" activeProps={{ className: "desktop-nav-active" }}><span className="relative shrink-0"><item.icon size={18} strokeWidth={1.5} /><MenuNotificationDot path={item.to} /></span>{expandido && <span className="truncate">{item.to === "/dashboard" ? "Dashboard" : item.to === "/servicos" ? "Catálogo" : item.label}</span>}</Link>)}
       </nav>
       <PlanoVidro compacto={!expandido} />
     </>;
