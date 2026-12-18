@@ -12,8 +12,6 @@ import {
   dataCurta,
   rotuloTipo,
   situacao,
-  tiposPagamento,
-  valoresRapidos,
   type Conta,
   type Funcionario,
   type LancFuncionario,
@@ -392,11 +390,9 @@ export function FormPagarFuncionario({
   const [selecionado, setSelecionado] = useState<string | null>(funcionarios.length === 1 ? funcionarios[0]?.id ?? null : null);
   const [texto, setTexto] = useState("");
   const [tipo, setTipo] = useState<TipoPagamento>("salario");
-  const [saldoAPagar, setSaldoAPagar] = useState<number | null>(null);
 
   const funcionario = funcionarios.find((f) => f.id === selecionado) ?? null;
-  // sem valor escolhido, paga o saldo calculado do balanço
-  const valor = texto.trim() !== "" ? lerValor(texto) : saldoAPagar !== null && saldoAPagar > 0 ? saldoAPagar : 0;
+  const valor = lerValor(texto);
   const podePagar = !!funcionario && valor > 0 && !ocupado;
 
   const enviar = (e: FormEvent) => {
@@ -449,18 +445,19 @@ export function FormPagarFuncionario({
         <span className="inline-block max-w-full truncate rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground">
           {funcionario ? `${funcionario.name}${funcionario.role ? ` · ${funcionario.role}` : ""}` : "Selecione um funcionário"}
         </span>
-                <dl className="mx-auto mt-3 max-w-xs rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">{saldoAPagar !== null && saldoAPagar < 0 ? "Ele deve" : "A pagar"}</dt>
-          <dd className={`mt-1 text-3xl font-semibold tracking-tight ${saldoAPagar !== null && saldoAPagar < 0 ? "text-destructive" : "text-success"}`}>
-            {saldoAPagar === null ? "—" : formatBRL(Math.abs(saldoAPagar))}
-          </dd>
-        </dl>
-        {texto.trim() !== "" && (
-          <p className="mt-2 text-xs text-muted-foreground">
-            Pagando {formatBRL(valor)} ·{" "}
-            <button type="button" className="underline" onClick={() => setTexto("")}>usar o valor calculado</button>
-          </p>
-        )}
+        <label className="mx-auto mt-3 flex max-w-xs items-center justify-center gap-2 rounded-2xl bg-secondary px-4 focus-within:ring-2 focus-within:ring-primary/40">
+          <span className="text-2xl font-medium text-muted-foreground">R$</span>
+          <input
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0,00"
+            aria-label="Valor do pagamento"
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            className="h-16 w-full min-w-0 bg-transparent text-center text-4xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/50"
+          />
+        </label>
+        <p className="mt-2 text-xs text-muted-foreground">Digite o valor</p>
       </div>
 
             {funcionario && (
@@ -474,42 +471,12 @@ export function FormPagarFuncionario({
           erro={erroLancamentos}
           onAdicionar={(l) => onAdicionarLancamento({ funcionario, ...l })}
           onExcluir={onExcluirLancamento}
-          onSaldo={setSaldoAPagar}
           onUsarValor={(v) => {
             setTexto(String(v).replace(".", ","));
             setTipo("comissao");
           }}
         />
       )}
-
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Tipo de pagamento">
-        {tiposPagamento.map((t) => (
-          <Button variant="ghost"
-            key={t.id}
-            type="button"
-            aria-pressed={tipo === t.id}
-            onClick={() => setTipo(t.id)}
-            className={`h-8 rounded-full px-3.5 text-xs font-medium transition ${
-              tipo === t.id ? "bg-primary/15 text-primary ring-1 ring-primary/50" : "bg-secondary text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t.rotulo}
-          </Button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Valores rápidos">
-        {valoresRapidos.map((v) => (
-          <Button variant="ghost"
-            key={v}
-            type="button"
-            onClick={() => setTexto(String(v))}
-            className="h-8 rounded-full bg-secondary px-3.5 text-xs font-medium transition hover:bg-muted"
-          >
-            R$ {v.toLocaleString("pt-BR")}
-          </Button>
-        ))}
-      </div>
 
       <Button variant="ghost" type="submit" disabled={!podePagar} className={botaoPrincipal}>
         {ocupado ? "Registrando…" : valor > 0 ? `Pagar ${formatBRL(valor)}` : "Pagar"}
