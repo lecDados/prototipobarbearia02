@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { History, Trash2 } from "lucide-react";
+import { ChevronRight, History, Scissors, Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -222,58 +222,91 @@ export function BalancoFuncionario({
         Usar {formatBRL(Math.max(0, b.aPagar))} no pagamento
       </Button>
 
-      <div className="space-y-2 border-t border-border pt-3">
-        <div className="flex items-center justify-between text-xs">
-          <p className="text-sm font-semibold">Serviços atendidos</p>
-          <span className="text-muted-foreground">
-            {carregando
-              ? "Carregando…"
-              : `${b.atendimentos} atendimento${b.atendimentos === 1 ? "" : "s"}`}
-          </span>
-        </div>
-
-        {erroAtend && (
-          <p
-            role="alert"
-            className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button
+            variant="ghost"
+            type="button"
+            className="group h-auto w-full justify-start gap-3 whitespace-normal rounded-2xl border border-border bg-secondary px-3 py-3 text-left font-normal transition hover:border-primary/40 hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            {erroAtend}
-          </p>
-        )}
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary">
+              <Scissors size={16} aria-hidden="true" />
+            </span>
 
-        {!carregando && atendimentos.length === 0 && !erroAtend ? (
-          <p className="rounded-xl bg-secondary px-3 py-3 text-center text-xs text-muted-foreground">
-            Nenhum atendimento neste período.
-          </p>
-        ) : (
-          <ul
-            className="max-h-56 space-y-1.5 overflow-y-auto text-xs"
-            aria-label="Serviços atendidos"
-          >
-            {atendimentos.map((at) => {
-              const v = numero(at.valor_atendimento);
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Serviços realizados</span>
+              <span className="block text-xs text-muted-foreground">
+                {carregando
+                  ? "Carregando…"
+                  : erroAtend
+                    ? "Não foi possível carregar"
+                    : `${b.atendimentos} atendimento${b.atendimentos === 1 ? "" : "s"} no período`}
+              </span>
+            </span>
 
-              return (
-                <li
-                  key={at.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-xl bg-secondary px-3 py-2"
-                >
-                  <span className="truncate font-medium">{at.nome}</span>
-                  <strong className="text-right">{formatBRL(v)}</strong>
+            <ChevronRight
+              size={16}
+              aria-hidden="true"
+              className="shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground"
+            />
+          </Button>
+        </DialogTrigger>
 
-                  <span className="truncate text-muted-foreground">
-                    {dataHora(at.concluido_em)} · {at.servico || "Serviço"}
-                  </span>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>Serviços realizados</DialogTitle>
+            <DialogDescription>
+              {funcionario.name} · {legendaPeriodo(periodo, hoje)} · comissão de {pct}%
+            </DialogDescription>
+          </DialogHeader>
 
-                  <span className="text-right text-primary">
-                    {formatBRL(Math.round(v * pct) / 100)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+          {erroAtend && (
+            <p
+              role="alert"
+              className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive"
+            >
+              {erroAtend}
+            </p>
+          )}
+
+          {carregando ? (
+            <p className="rounded-xl bg-secondary px-3 py-3 text-center text-xs text-muted-foreground">
+              Carregando…
+            </p>
+          ) : atendimentos.length === 0 && !erroAtend ? (
+            <p className="rounded-xl bg-secondary px-3 py-3 text-center text-xs text-muted-foreground">
+              Nenhum atendimento neste período.
+            </p>
+          ) : (
+            <ul
+              className="grid max-h-[60vh] gap-2 overflow-y-auto text-xs sm:grid-cols-2"
+              aria-label="Serviços realizados"
+            >
+              {atendimentos.map((at) => {
+                const v = numero(at.valor_atendimento);
+
+                return (
+                  <li
+                    key={at.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-xl bg-secondary px-3 py-2"
+                  >
+                    <span className="truncate font-medium">{at.nome}</span>
+                    <strong className="text-right">{formatBRL(v)}</strong>
+
+                    <span className="truncate text-muted-foreground">
+                      {dataHora(at.concluido_em)} · {at.servico || "Serviço"}
+                    </span>
+
+                    <span className="text-right text-primary">
+                      {formatBRL(Math.round(v * pct) / 100)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <AcoesBalanco
         pct={pct}
