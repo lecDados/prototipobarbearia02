@@ -246,7 +246,7 @@ export function BalancoFuncionario({
           </Button>
         </DialogTrigger>
 
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="w-[calc(100%-1.5rem)] max-w-lg rounded-lg">
           <DialogHeader>
             <DialogTitle>Serviços realizados</DialogTitle>
             <DialogDescription>
@@ -273,7 +273,7 @@ export function BalancoFuncionario({
             </p>
           ) : (
             <ul
-              className="grid max-h-[60vh] gap-2 overflow-y-auto text-xs sm:grid-cols-2"
+              className="grid max-h-72 grid-cols-2 content-start gap-2 overflow-y-auto pr-1 text-xs"
               aria-label="Serviços realizados"
             >
               {atendimentos.map((at) => {
@@ -282,17 +282,20 @@ export function BalancoFuncionario({
                 return (
                   <li
                     key={at.id}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 rounded-xl bg-secondary px-3 py-2"
+                    className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-0.5 rounded-xl bg-secondary px-2.5 py-2"
                   >
                     <span className="truncate font-medium">{at.nome}</span>
                     <strong className="text-right">{formatBRL(v)}</strong>
 
                     <span className="truncate text-muted-foreground">
-                      {dataHora(at.concluido_em)} · {at.servico || "Serviço"}
+                      {at.servico || "Serviço"}
                     </span>
-
                     <span className="text-right text-primary">
                       {formatBRL(Math.round(v * pct) / 100)}
+                    </span>
+
+                    <span className="col-span-2 text-[11px] text-muted-foreground">
+                      {dataHora(at.concluido_em)}
                     </span>
                   </li>
                 );
@@ -337,7 +340,7 @@ export function BalancoFuncionario({
             </Button>
           </DialogTrigger>
 
-          <DialogContent className="max-w-md">
+          <DialogContent className="w-[calc(100%-1.5rem)] max-w-sm rounded-lg">
             <DialogHeader>
               <DialogTitle>Histórico de movimentações</DialogTitle>
               <DialogDescription>
@@ -346,7 +349,7 @@ export function BalancoFuncionario({
             </DialogHeader>
 
             <ul
-              className="max-h-[60vh] space-y-1.5 overflow-y-auto text-xs"
+              className="max-h-72 space-y-1.5 overflow-y-auto pr-1 text-xs"
               aria-label="Lançamentos do período"
             >
               {doPeriodo.map((l) => (
