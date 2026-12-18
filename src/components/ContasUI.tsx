@@ -447,19 +447,6 @@ export function FormPagarFuncionario({
         <span className="inline-block max-w-full truncate rounded-full bg-secondary px-3 py-1 text-xs text-muted-foreground">
           {funcionario ? `${funcionario.name}${funcionario.role ? ` · ${funcionario.role}` : ""}` : "Selecione um funcionário"}
         </span>
-        <label className="mx-auto mt-3 flex max-w-xs items-center justify-center gap-2 rounded-2xl bg-secondary px-4 focus-within:ring-2 focus-within:ring-primary/40">
-          <span className="text-2xl font-medium text-muted-foreground">R$</span>
-          <input
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="0,00"
-            aria-label="Valor do pagamento"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-            className="h-16 w-full min-w-0 bg-transparent text-center text-4xl font-semibold tracking-tight outline-none placeholder:text-muted-foreground/50"
-          />
-        </label>
-        <p className="mt-2 text-xs text-muted-foreground">Digite o valor</p>
 
         {funcionario && (
           <dl className="mx-auto mt-4 max-w-xs space-y-3 rounded-2xl bg-secondary p-3">
