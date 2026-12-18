@@ -196,20 +196,6 @@ export function BalancoFuncionario({
             {indisponivel ? "—" : formatBRL(b.comissao)}
           </dd>
         </div>
-
-        <div className="rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">Vales</dt>
-          <dd className="mt-1 text-base font-semibold">
-            −{formatBRL(b.vales)}
-          </dd>
-        </div>
-
-        <div className="rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">Já pago</dt>
-          <dd className="mt-1 text-base font-semibold">
-            −{formatBRL(b.recebido)}
-          </dd>
-        </div>
       </dl>
 
       <Button
