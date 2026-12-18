@@ -1,8 +1,15 @@
-
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, Trash2 } from "lucide-react";
+import { History, Trash2 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { FiltroPeriodo } from "@/components/FiltroPeriodo";
 import { AcoesBalanco } from "@/components/AcoesBalanco";
@@ -288,50 +295,72 @@ export function BalancoFuncionario({
       />
 
       {doPeriodo.length > 0 && (
-        <ul
-          className="max-h-40 space-y-1.5 overflow-y-auto text-xs"
-          aria-label="Lançamentos do período"
-        >
-          {doPeriodo.map((l) => (
-            <li
-              key={l.id}
-              className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2"
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              variant="ghost"
+              type="button"
+              className="h-10 w-full justify-between rounded-full bg-secondary px-4 text-xs font-semibold transition hover:bg-muted"
             >
-              <span className="w-12 shrink-0 text-muted-foreground">
-                {dataCurta(l.data)}
+              <span className="flex items-center gap-2">
+                <History size={14} aria-hidden="true" />
+                Histórico de movimentações
               </span>
+              <span className="text-muted-foreground">{doPeriodo.length}</span>
+            </Button>
+          </DialogTrigger>
 
-              <span className="min-w-0 flex-1 truncate">
-                {l.descricao ||
-                  (l.tipo === "vale"
-                    ? "Desconto"
-                    : "Serviços adicionados")}
-              </span>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Histórico de movimentações</DialogTitle>
+              <DialogDescription>
+                {funcionario.name} · {legendaPeriodo(periodo, hoje)}
+              </DialogDescription>
+            </DialogHeader>
 
-              <strong
-                className={
-                  l.tipo === "vale"
-                    ? "text-destructive"
-                    : "text-success"
-                }
-              >
-                {l.tipo === "vale" ? "−" : "+"}
-                {formatBRL(numero(l.valor))}
-              </strong>
+            <ul
+              className="max-h-[60vh] space-y-1.5 overflow-y-auto text-xs"
+              aria-label="Lançamentos do período"
+            >
+              {doPeriodo.map((l) => (
+                <li
+                  key={l.id}
+                  className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2"
+                >
+                  <span className="w-12 shrink-0 text-muted-foreground">
+                    {dataCurta(l.data)}
+                  </span>
 
-              <Button
-                variant="ghost"
-                type="button"
-                disabled={ocupado}
-                onClick={() => onExcluir(l)}
-                aria-label="Excluir lançamento"
-                className="text-muted-foreground transition hover:text-destructive disabled:opacity-50"
-              >
-                <Trash2 size={14} aria-hidden="true" />
-              </Button>
-            </li>
-          ))}
-        </ul>
+                  <span className="min-w-0 flex-1 truncate">
+                    {l.descricao ||
+                      (l.tipo === "vale" ? "Desconto" : "Serviços adicionados")}
+                  </span>
+
+                  <strong
+                    className={
+                      l.tipo === "vale" ? "text-destructive" : "text-success"
+                    }
+                  >
+                    {l.tipo === "vale" ? "−" : "+"}
+                    {formatBRL(numero(l.valor))}
+                  </strong>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    type="button"
+                    disabled={ocupado}
+                    onClick={() => onExcluir(l)}
+                    aria-label="Excluir lançamento"
+                    className="h-7 w-7 shrink-0 text-muted-foreground transition hover:text-destructive disabled:opacity-50"
+                  >
+                    <Trash2 size={14} aria-hidden="true" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </DialogContent>
+        </Dialog>
       )}
     </section>
   );
