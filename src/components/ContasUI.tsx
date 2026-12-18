@@ -390,6 +390,8 @@ export function FormPagarFuncionario({
   const [selecionado, setSelecionado] = useState<string | null>(funcionarios.length === 1 ? funcionarios[0]?.id ?? null : null);
   const [texto, setTexto] = useState("");
   const [tipo, setTipo] = useState<TipoPagamento>("salario");
+  const [resumo, setResumo] = useState<{ faturou: number; comissao: number; pct: number } | null>(null);
+  const [aPagar, setAPagar] = useState<number | null>(null);
 
   const funcionario = funcionarios.find((f) => f.id === selecionado) ?? null;
   const valor = lerValor(texto);
@@ -458,6 +460,29 @@ export function FormPagarFuncionario({
           />
         </label>
         <p className="mt-2 text-xs text-muted-foreground">Digite o valor</p>
+
+        {funcionario && (
+          <dl className="mx-auto mt-4 max-w-xs space-y-3 rounded-2xl bg-secondary p-3">
+            <div>
+              <dt className="text-muted-foreground">
+                Comissão{resumo ? ` (${resumo.pct}%)` : ""}
+              </dt>
+              <dd className="mt-1 text-3xl font-semibold tracking-tight text-primary">
+                {resumo ? formatBRL(resumo.comissao) : "—"}
+              </dd>
+              <dd className="mt-1 text-xs text-muted-foreground">
+                Faturou {resumo ? formatBRL(resumo.faturou) : "—"}
+              </dd>
+            </div>
+
+            <div className="flex items-baseline justify-between border-t border-border pt-3">
+              <dt className="text-muted-foreground">A pagar</dt>
+              <dd className="text-lg font-semibold text-success">
+                {aPagar === null ? "—" : formatBRL(aPagar)}
+              </dd>
+            </div>
+          </dl>
+        )}
       </div>
 
             {funcionario && (
@@ -471,6 +496,8 @@ export function FormPagarFuncionario({
           erro={erroLancamentos}
           onAdicionar={(l) => onAdicionarLancamento({ funcionario, ...l })}
           onExcluir={onExcluirLancamento}
+          onResumo={setResumo}
+          onSaldo={setAPagar}
           onUsarValor={(v) => {
             setTexto(String(v).replace(".", ","));
             setTipo("comissao");
