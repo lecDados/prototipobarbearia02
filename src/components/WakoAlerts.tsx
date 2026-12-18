@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Pause, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePlanejamentos } from "@/lib/planejamentos";
 import { resumoIndicadores } from "@/lib/indicadores";
@@ -57,8 +56,6 @@ export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnT
     <Button variant="ghost" className="wako-alert-text" onClick={onOpen} aria-expanded={aberto}>
       <span role="status" data-testid="wako-aviso">{avisos[indice % avisos.length]}</span>
     </Button>
-    <Button variant="ghost" size="icon" className="wako-alert-toggle" aria-label={ativo ? "Pausar avisos do Wako" : "Retomar avisos do Wako"} onClick={() => setAtivo((v) => !v)}>
-      {ativo ? <Pause size={14} /> : <Play size={14} />}
-    </Button>
+    
   </div>;
 }
