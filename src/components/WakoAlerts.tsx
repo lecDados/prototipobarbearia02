@@ -41,7 +41,7 @@ export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnT
     media.addEventListener("change", atualizar);
     return () => media.removeEventListener("change", atualizar);
   }, []);
-  const gastos = useQuery({ queryKey: ["wako-gastos-pagos"], queryFn: gastosPagos, enabled: hidratado, refetchInterval: 10000, staleTime: 0 });
+  const gastos = useQuery({ queryKey: ["wako-gastos-pagos"], queryFn: gastosPagos, enabled: hidratado, refetchInterval: 300000, staleTime: 0 });
   const avisos = avisosWako(resumoIndicadores().estoqueBaixo, itens,
     financeiro.pronto && !financeiro.erro && gastos.isSuccess && !gastos.isRefetchError
       ? { ganhos: financeiro.entradas, gastos: gastos.data + financeiro.saidas } : undefined);
