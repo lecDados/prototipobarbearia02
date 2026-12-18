@@ -32,6 +32,12 @@ import { intervaloDoPeriodo, legendaPeriodo, type Periodo } from "@/lib/periodos
 const campo =
   "h-10 w-full rounded-xl bg-secondary px-3 text-sm outline-none transition placeholder:text-muted-foreground focus:ring-2 focus:ring-primary/40";
 
+export type ResumoComissao = {
+  faturou: number;
+  comissao: number;
+  pct: number;
+};
+
 export function BalancoFuncionario({
   funcionario,
   lancamentos,
@@ -43,6 +49,7 @@ export function BalancoFuncionario({
   onExcluir,
   onUsarValor,
   onSaldo,
+  onResumo,
 }: {
   funcionario: Funcionario;
   lancamentos: LancFuncionario[];
@@ -54,6 +61,7 @@ export function BalancoFuncionario({
   onExcluir: (l: LancFuncionario) => void;
   onUsarValor: (valor: number) => void;
   onSaldo?: (aPagar: number | null) => void;
+  onResumo?: (resumo: ResumoComissao | null) => void;
 }) {
   const [periodo, setPeriodo] = useState<Periodo>("mes");
   const [tipo, setTipo] = useState<TipoLancFuncionario>("vale");
@@ -127,6 +135,22 @@ export function BalancoFuncionario({
 
   useEffect(() => () => onSaldoRef.current?.(null), []);
 
+  const faturouAtual = indisponivel ? null : b.faturou;
+  const comissaoAtual = indisponivel ? null : b.comissao;
+
+  const onResumoRef = useRef(onResumo);
+  onResumoRef.current = onResumo;
+
+  useEffect(() => {
+    onResumoRef.current?.(
+      faturouAtual === null || comissaoAtual === null
+        ? null
+        : { faturou: faturouAtual, comissao: comissaoAtual, pct }
+    );
+  }, [faturouAtual, comissaoAtual, pct]);
+
+  useEffect(() => () => onResumoRef.current?.(null), []);
+
   const dataHora = (iso: string) =>
     new Date(iso).toLocaleString("pt-BR", {
       timeZone: "America/Sao_Paulo",
@@ -181,22 +205,6 @@ export function BalancoFuncionario({
           {erro}
         </p>
       )}
-
-      <dl className="grid grid-cols-2 gap-2 text-xs">
-        <div className="rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">Faturou</dt>
-          <dd className="mt-1 text-base font-semibold">
-            {indisponivel ? "—" : formatBRL(b.faturou)}
-          </dd>
-        </div>
-
-        <div className="rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">Comissão ({pct}%)</dt>
-          <dd className="mt-1 text-base font-semibold text-primary">
-            {indisponivel ? "—" : formatBRL(b.comissao)}
-          </dd>
-        </div>
-      </dl>
 
       <Button
         variant="ghost"
