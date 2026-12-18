@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Trash2 } from "lucide-react";
@@ -33,6 +33,7 @@ export function BalancoFuncionario({
   onAdicionar,
   onExcluir,
   onUsarValor,
+  onSaldo,
 }: {
   funcionario: Funcionario;
   lancamentos: LancFuncionario[];
@@ -43,6 +44,7 @@ export function BalancoFuncionario({
   onAdicionar: (l: { tipo: TipoLancFuncionario; valor: number; descricao: string }) => void;
   onExcluir: (l: LancFuncionario) => void;
   onUsarValor: (valor: number) => void;
+  onSaldo?: (aPagar: number | null) => void;
 }) {
   const [periodo, setPeriodo] = useState<Periodo>("mes");
   const [tipo, setTipo] = useState<TipoLancFuncionario>("vale");
@@ -78,6 +80,11 @@ export function BalancoFuncionario({
   const indisponivel = carregando || !!erroAtend || !!erro;
 
   const b = balancoComAtendimentos(funcionario.id, pct, atendimentos, lancamentos, pagamentos, intervalo);
+    const saldoAtual = indisponivel ? null : b.aPagar;
+  useEffect(() => {
+    onSaldo?.(saldoAtual);
+    return () => onSaldo?.(null);
+  }, [saldoAtual, onSaldo]);
   const dataHora = (iso: string) =>
     new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
   const doPeriodo = lancamentos
@@ -122,12 +129,6 @@ export function BalancoFuncionario({
         <div className="rounded-2xl bg-secondary p-3">
           <dt className="text-muted-foreground">Já pago</dt>
           <dd className="mt-1 text-base font-semibold">−{formatBRL(b.recebido)}</dd>
-        </div>
-        <div className="col-span-2 rounded-2xl bg-secondary p-3">
-          <dt className="text-muted-foreground">{b.aPagar >= 0 ? "A pagar" : "Ele deve"}</dt>
-          <dd className={`mt-1 text-base font-semibold ${b.aPagar >= 0 ? "text-success" : "text-destructive"}`}>
-            {indisponivel ? "—" : formatBRL(Math.abs(b.aPagar))}
-          </dd>
         </div>
       </dl>
 
