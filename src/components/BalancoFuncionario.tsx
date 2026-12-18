@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { FiltroPeriodo } from "@/components/FiltroPeriodo";
+import { AcoesBalanco } from "@/components/AcoesBalanco";
 import { formatBRL } from "@/lib/financeiro";
 import {
   balancoComAtendimentos,
@@ -166,57 +166,19 @@ export function BalancoFuncionario({
         )}
       </div>
 
-      <div className="space-y-2 border-t border-border pt-3" onKeyDown={(e) => {
-        if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); enviar(); }
-      }}>
-        <p className="text-sm font-semibold">{tipo === "vale" ? "Adicionar vale" : "Ajuste de faturamento"}</p>
-        <div className="grid grid-cols-[7rem_1fr] gap-2">
-          <input
-            inputMode="decimal"
-            placeholder="Valor"
-            aria-label="Valor"
-            value={valor}
-            onChange={(e) => setValor(e.target.value)}
-            className={campo}
-          />
-          <input
-            maxLength={60}
-            placeholder={tipo === "vale" ? "Motivo (ex.: marmita)" : "Motivo do ajuste"}
-            aria-label="Descrição"
-            value={descricao}
-            onChange={(e) => setDescricao(e.target.value)}
-            className={campo}
-          />
-        </div>
-        <Button variant="ghost"
-          type="button"
-          onClick={enviar}
-          disabled={ocupado || lerValor(valor) <= 0}
-          className="h-10 w-full rounded-full bg-secondary text-xs font-semibold transition hover:bg-muted disabled:opacity-50"
-        >
-          {tipo === "vale" ? "Adicionar vale" : "Adicionar ajuste"}
-        </Button>
-        <Button variant="ghost"
-          type="button"
-          aria-expanded={ajusteAberto}
-          onClick={() => {
-            const abrir = !ajusteAberto;
-            setAjusteAberto(abrir);
-            setTipo(abrir ? "faturamento" : "vale");
-          }}
-          className="flex min-h-9 w-full items-center justify-center gap-1 text-[11px] text-muted-foreground hover:text-foreground"
-        >
-          {ajusteAberto ? "Voltar para vale" : "Ajuste de faturamento"}
-          <ChevronDown size={12} className={ajusteAberto ? "rotate-180" : ""} aria-hidden="true" />
-        </Button>
-      </div>
-
+      
+      <AcoesBalanco
+        pct={pct}
+        ocupado={ocupado}
+        onDesconto={(v, motivo) => onAdicionar({ tipo: "vale", valor: v, descricao: motivo })}
+        onServicos={(v, texto) => onAdicionar({ tipo: "faturamento", valor: v, descricao: texto })}
+      />
       {doPeriodo.length > 0 && (
         <ul className="max-h-40 space-y-1.5 overflow-y-auto text-xs" aria-label="Lançamentos do período">
           {doPeriodo.map((l) => (
             <li key={l.id} className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2">
               <span className="w-12 shrink-0 text-muted-foreground">{dataCurta(l.data)}</span>
-              <span className="min-w-0 flex-1 truncate">{l.descricao || (l.tipo === "vale" ? "Vale" : "Ajuste de faturamento")}</span>
+              <span className="min-w-0 flex-1 truncate">{l.descricao || (l.tipo === "vale" ? "Desconto" : "Serviços adicionados")}</span>
               <strong className={l.tipo === "vale" ? "text-destructive" : "text-success"}>
                 {l.tipo === "vale" ? "−" : "+"}
                 {formatBRL(numero(l.valor))}
