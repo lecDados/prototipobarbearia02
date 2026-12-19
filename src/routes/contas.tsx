@@ -118,10 +118,12 @@ function Contas() {
     }
   }
 
-  const adicionarConta = async (nova: { name: string; due_date: string; amount: number }) => {
+    const adicionarConta = async (nova: { name: string; due_date: string; amount: number; fixa: boolean }) => {
+    const { fixa, ...dados } = nova;
+    const dia = Number(dados.due_date.slice(8, 10));
     const ok = await gravar(
-      () => db.from("contas").insert({ ...nova, status: "pendente" }).select(),
-      `Conta “${nova.name}” adicionada.`,
+      () => db.from("contas").insert({ ...dados, status: "pendente", ...(fixa ? { dia_fixo: dia } : {}) }).select(),
+      `Conta “${nova.name}” adicionada${fixa ? ` (fixa, todo dia ${dia})` : ""}.`,
     );
     if (ok) setAbrirConta(false);
   };
