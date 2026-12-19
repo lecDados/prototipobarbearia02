@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { avisosWako, INTERVALO_AVISOS_WAKO, totalGastos } from "./avisos-wako";
+import { avisosWako, DURACAO_AVISO_WAKO, INTERVALO_APARICAO_WAKO, totalGastos } from "./avisos-wako";
 
 it("mostra a quantidade atual de itens baixos", () => {
   expect(avisosWako(1, [])).toEqual(["1 item com estoque baixo."]);
@@ -21,6 +21,8 @@ it("alerta somente quando gastos superam ganhos conhecidos", () => {
 it("compara pagamentos reais e não contas pendentes", () => {
   expect(totalGastos([{ amount: "120", status: "paga" }, { amount: 900, status: "pendente" }], [{ valor: "50" }])).toBe(170);
 });
-it("define a alternância em três minutos", () => {
-  expect(INTERVALO_AVISOS_WAKO).toBe(180000);
+it("mostra o balão a cada dez minutos e o esconde em poucos segundos", () => {
+  expect(INTERVALO_APARICAO_WAKO).toBe(600000);
+  expect(DURACAO_AVISO_WAKO).toBe(10000);
+  expect(DURACAO_AVISO_WAKO).toBeLessThan(INTERVALO_APARICAO_WAKO);
 });
