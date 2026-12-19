@@ -11,6 +11,7 @@ export type Conta = {
   amount: number | string;
   status: StatusConta;
   pago_em?: string | null; // AAAA-MM-DD
+  dia_fixo?: number | null; // conta fixa: dia do mês em que vence
 };
 
 export type Pagamento = {
