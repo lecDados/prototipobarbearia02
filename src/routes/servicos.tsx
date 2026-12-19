@@ -1,8 +1,11 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Clock3, ImagePlus, Plus, Scissors, Trash2, X } from "lucide-react";
 import { AppShell, PageHeader, PrimaryButton, pageHead } from "@/components/AppShell";
 import { supabase } from "@/integrations/supabase/client";
+import { CHAVE_VINCULOS, salvarVinculos, useEstoque, useVinculosServicos } from "@/lib/estoque";
+import { lerInteiro } from "@/lib/estoque-regras";
 
 export const Route = createFileRoute("/servicos")({
   head: () => pageHead("Serviços", "Catálogo de serviços, preços e durações."),
@@ -55,6 +58,20 @@ function Servicos() {
   const [foto, setFoto] = useState<File | null>(null);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [salvando, setSalvando] = useState(false);
+  const queryClient = useQueryClient();
+  const estoque = useEstoque();
+  const vinculos = useVinculosServicos();
+  const [usos, setUsos] = useState<{ item_id: string; quantidade: string }[]>([]);
+
+  // "Usa: Gilete, 2× Toalha" para mostrar no cartão do serviço
+  const textoUsos = (servicoId: string) =>
+    (vinculos.data ?? [])
+      .filter((v) => v.servico_id === servicoId)
+      .flatMap((v) => {
+        const item = (estoque.data ?? []).find((i) => i.id === v.item_id);
+        return item ? [`${v.quantidade > 1 ? `${v.quantidade}× ` : ""}${item.nome}`] : [];
+      })
+      .join(", ");
 
   useEffect(() => {
     const paths = services.map((s) => s.image_url).filter((p): p is string => !!p && !urls[p]);
@@ -107,6 +124,22 @@ function Servicos() {
     setSalvando(false);
     if (error) return alert("Erro ao salvar: " + error.message);
     setServices((s) => [...s, data as Service]);
+
+    // liga os itens de estoque escolhidos (um item só entra uma vez)
+    const itensUsados = usos.flatMap((u, i) => {
+      const q = lerInteiro(u.quantidade);
+      const repetido = usos.findIndex((o) => o.item_id === u.item_id) !== i;
+      return u.item_id && q && q > 0 && !repetido ? [{ item_id: u.item_id, quantidade: q }] : [];
+    });
+    if (itensUsados.length > 0) {
+      try {
+        await salvarVinculos((data as Service).id, itensUsados);
+        await queryClient.invalidateQueries({ queryKey: CHAVE_VINCULOS });
+      } catch {
+        alert("Serviço salvo, mas não foi possível ligar os itens de estoque. Confira se o SQL do estoque foi rodado.");
+      }
+    }
+    setUsos([]);
     setForm(emptyForm);
     setFoto(null);
     setOpen(false);
@@ -166,6 +199,7 @@ function Servicos() {
               </div>
               <div className="shrink-0 p-3">
                 <h3 className="truncate text-base font-semibold">{s.name}</h3>
+                {textoUsos(s.id) && <p className="mt-0.5 truncate text-[11px] text-muted-foreground" title={textoUsos(s.id)}>Usa: {textoUsos(s.id)}</p>}
                 <div className="mt-1 flex items-end justify-between gap-2">
                   <strong className="text-lg font-semibold">{money(s.price)}</strong>
                   <span className="flex shrink-0 items-center text-xs text-muted-foreground">
@@ -183,7 +217,7 @@ function Servicos() {
           <form
             onSubmit={addService}
             onClick={(e) => e.stopPropagation()}
-            className="glass-panel animate-float-in w-full max-w-md rounded-xl border border-border p-6 shadow-soft"
+            className="glass-panel animate-float-in max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-xl border border-border p-6 shadow-soft"
           >
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Novo serviço</h2>
@@ -205,6 +239,54 @@ function Servicos() {
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => setFoto(e.target.files?.[0] ?? null)} />
               </label>
               <input required type="number" min="1" step="1" placeholder="Duração (minutos)" value={form.duration_min} onChange={(e) => setForm((f) => ({ ...f, duration_min: e.target.value }))} className={inputClass} />
+
+              <div className="space-y-2 rounded-lg border border-border bg-background/40 p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-sm font-medium">Itens de estoque usados</p>
+                  <span className="text-[11px] text-muted-foreground">opcional</span>
+                </div>
+                <p className="text-xs text-muted-foreground">A cada serviço feito, a quantidade abaixo é descontada do estoque.</p>
+                {(estoque.data ?? []).length === 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Nenhum produto no estoque ainda. Cadastre em <Link to="/estoque" className="underline">Estoque</Link>.
+                  </p>
+                ) : (
+                  <>
+                    {usos.map((u, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <select
+                          aria-label="Item de estoque"
+                          value={u.item_id}
+                          onChange={(e) => setUsos((l) => l.map((x, j) => (j === i ? { ...x, item_id: e.target.value } : x)))}
+                          className={`${inputClass} min-w-0 flex-1`}
+                        >
+                          <option value="">Escolha o item</option>
+                          {(estoque.data ?? [])
+                            .filter((it) => it.id === u.item_id || !usos.some((o) => o.item_id === it.id))
+                            .map((it) => (
+                              <option key={it.id} value={it.id}>{it.nome}</option>
+                            ))}
+                        </select>
+                        <input
+                          inputMode="numeric"
+                          aria-label="Quantidade usada por serviço"
+                          value={u.quantidade}
+                          onChange={(e) => setUsos((l) => l.map((x, j) => (j === i ? { ...x, quantidade: e.target.value } : x)))}
+                          className={`${inputClass} w-16 text-center`}
+                        />
+                        <button type="button" onClick={() => setUsos((l) => l.filter((_, j) => j !== i))} aria-label="Remover item" className="rounded-full p-1.5 text-muted-foreground hover:bg-muted hover:text-destructive">
+                          <X size={14} />
+                        </button>
+                      </div>
+                    ))}
+                    {usos.length < (estoque.data ?? []).length && (
+                      <button type="button" onClick={() => setUsos((l) => [...l, { item_id: "", quantidade: "1" }])} className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+                        <Plus size={13} />Adicionar item de estoque
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
             </div>
             <div className="mt-6 flex justify-end gap-2">
               <button type="button" onClick={() => setOpen(false)} className="rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted">
