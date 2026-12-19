@@ -103,3 +103,26 @@ export function useImagensEstoque(itens: readonly ItemEstoque[]) {
   }, [itens]); // eslint-disable-line react-hooks/exhaustive-deps
   return urls;
 }
+
+// ---- Itens de estoque consumidos por cada serviço ----
+export const CHAVE_VINCULOS = ["servico-estoque"] as const;
+
+export type VinculoServico = { servico_id: string; item_id: string; quantidade: number };
+
+export function useVinculosServicos() {
+  return useQuery({
+    queryKey: CHAVE_VINCULOS,
+    queryFn: async (): Promise<VinculoServico[]> => {
+      const { data, error } = await db.from("servico_estoque").select("servico_id,item_id,quantidade");
+      if (error) throw new Error("Não foi possível carregar os itens dos serviços.");
+      return ((data ?? []) as any[]).map((r) => ({ servico_id: r.servico_id, item_id: r.item_id, quantidade: Number(r.quantidade) }));
+    },
+  });
+}
+
+export async function salvarVinculos(servicoId: string, itens: { item_id: string; quantidade: number }[]) {
+  const { error } = await db
+    .from("servico_estoque")
+    .insert(itens.map((i) => ({ servico_id: servicoId, item_id: i.item_id, quantidade: i.quantidade })));
+  if (error) throw new Error("Não foi possível ligar os itens de estoque ao serviço.");
+}
