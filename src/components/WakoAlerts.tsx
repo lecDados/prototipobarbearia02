@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePlanejamentos } from "@/lib/planejamentos";
-import { resumoIndicadores } from "@/lib/indicadores";
+import { useEstoque } from "@/lib/estoque";
+import { avisosEstoque } from "@/lib/estoque-regras";
 import { avisosWako, DURACAO_AVISO_WAKO, INTERVALO_APARICAO_WAKO, SAUDACAO_WAKO, totalGastos } from "@/lib/avisos-wako";
 import type { useFinanceiro } from "@/hooks/use-financeiro";
 import { Button } from "@/components/ui/button";
@@ -35,7 +36,8 @@ export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnT
   const [hidratado, setHidratado] = useState(false);
   useEffect(() => setHidratado(true), []);
   const gastos = useQuery({ queryKey: ["wako-gastos-pagos"], queryFn: gastosPagos, enabled: hidratado, refetchInterval: 300000, staleTime: 0 });
-  const avisos = avisosWako(resumoIndicadores().estoqueBaixo, itens,
+  const estoque = useEstoque(hidratado);
+  const avisos = avisosWako(avisosEstoque(estoque.data ?? []), itens,
     financeiro.pronto && !financeiro.erro && gastos.isSuccess && !gastos.isRefetchError
       ? { ganhos: financeiro.entradas, gastos: gastos.data + financeiro.saidas } : undefined);
   const chave = JSON.stringify(avisos);
@@ -45,8 +47,10 @@ export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnT
   // Nas aparições seguintes só aparece se houver um aviso de verdade (não a saudação).
   const avisosRef = useRef(avisos);
   avisosRef.current = avisos;
+  // Espera o estoque terminar de carregar para a primeira aparição já trazer os alertas.
+  const pronto = hidratado && !estoque.isPending;
   useEffect(() => {
-    if (!hidratado) return;
+    if (!pronto) return;
     let esconder: ReturnType<typeof setTimeout> | undefined;
     const mostrar = (inicial: boolean) => {
       const lista = avisosRef.current;
@@ -63,7 +67,7 @@ export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnT
       clearInterval(ciclo);
       clearTimeout(esconder);
     };
-  }, [hidratado]);
+  }, [pronto]);
 
   // Com o chat aberto o balão não precisa ficar na tela.
   useEffect(() => {
