@@ -119,10 +119,10 @@ export const painelFila = createServerFn({ method: "POST" })
         // 1) preço da tabela "servicos" (catálogo cadastrado na tela Serviços)
         const { data: catalogo, error: erroCatalogo } = await (supabase as any)
           .from("servicos")
-          .select("name, price");
+          .select("id, name, price");
         if (erroCatalogo) throw new Error("Não foi possível consultar o catálogo de serviços.");
         const alvo = normalizar(cliente.servico);
-        const achado = ((catalogo ?? []) as { name: string; price: number | string }[])
+        const achado = ((catalogo ?? []) as { id: string; name: string; price: number | string }[])
           .find((s) => normalizar(s.name) === alvo);
                // combos (cadastrados em Personalizar) entram na fila como "Combo <nome>"
         const combo = (lerPersonalizacao(barb.personalizacao).combos ?? []).find((c) => normalizar(`Combo ${c.nome}`) === alvo);
@@ -138,6 +138,10 @@ export const painelFila = createServerFn({ method: "POST" })
         const { data: concluido, error } = await supabase.rpc("concluir_atendimento", { _id: data.id, _valor: valor });
         if (error) throw new Error("Não foi possível concluir e registrar o atendimento na carteira.");
         mudouFila = concluido === true && cliente.agendado_em === null;
+                // desconta do estoque os itens ligados a este serviço (só quando o atendimento foi concluído agora)
+        if (concluido === true && achado?.id) {
+          await (supabase as any).rpc("baixar_estoque_servico", { _servico_id: achado.id });
+        }
       } else {
         const { data: atualizado, error } = await supabase.from("fila").update({ status: data.status }).eq("id", data.id).eq("barbearia_id", barb.id).eq("status", "aguardando").select("id,agendado_em").maybeSingle();
         if (error) throw new Error("Não foi possível atualizar o atendimento.");
