@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
-import { Banknote, Check, History, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { Banknote, Check, History, Plus, Repeat, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { BalancoFuncionario } from "@/components/BalancoFuncionario";
 import { formatBRL } from "@/lib/financeiro";
@@ -154,7 +154,10 @@ export function LinhaConta({
         </span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{conta.name}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">{legendaConta(conta, hoje)}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {legendaConta(conta, hoje)}
+            {conta.dia_fixo ? ` · Fixa, todo dia ${conta.dia_fixo}` : ""}
+          </p>
         </div>
         <div className="text-right">
           <p className="text-sm font-semibold">{formatBRL(numero(conta.amount))}</p>
@@ -315,17 +318,19 @@ export function FormNovaConta({
   onSalvar,
 }: {
   ocupado: boolean;
-  onSalvar: (conta: { name: string; due_date: string; amount: number }) => void;
+  onSalvar: (conta: { name: string; due_date: string; amount: number; fixa: boolean }) => void;
 }) {
   const [nome, setNome] = useState("");
   const [vencimento, setVencimento] = useState("");
   const [valor, setValor] = useState("");
+  const [fixa, setFixa] = useState(false);
+  const diaFixo = vencimento ? Number(vencimento.slice(8, 10)) : null;
 
   const enviar = (e: FormEvent) => {
     e.preventDefault();
     const amount = lerValor(valor);
     if (!nome.trim() || !vencimento || amount <= 0) return;
-    onSalvar({ name: nome.trim(), due_date: vencimento, amount });
+    onSalvar({ name: nome.trim(), due_date: vencimento, amount, fixa });
   };
 
   return (
@@ -347,6 +352,26 @@ export function FormNovaConta({
         onChange={(e) => setVencimento(e.target.value)}
         className={campo}
       />
+      <Button
+        variant="ghost"
+        type="button"
+        aria-pressed={fixa}
+        onClick={() => setFixa((f) => !f)}
+        className={`flex h-12 w-full items-center justify-between rounded-2xl px-4 text-sm font-normal transition ${
+          fixa ? "bg-primary/15 text-primary ring-1 ring-primary/50" : "bg-secondary text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        <span className="flex items-center gap-2">
+          <Repeat size={16} aria-hidden="true" />
+          Conta fixa
+        </span>
+        <span className="text-xs">{fixa ? (diaFixo ? `Todo dia ${diaFixo}` : "Escolha o vencimento") : "Repetir todo mês"}</span>
+      </Button>
+      {fixa && (
+        <p className="px-1 text-xs text-muted-foreground">
+          Quando você marcar como paga, a conta do mês seguinte é criada sozinha. Se não pagar, o Wako avisa que está atrasada.
+        </p>
+      )}
       <input
         required
         inputMode="decimal"
