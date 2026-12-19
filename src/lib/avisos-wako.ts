@@ -5,8 +5,8 @@ export const INTERVALO_APARICAO_WAKO = 10 * 60 * 1000;
 export const DURACAO_AVISO_WAKO = 10 * 1000;
 export const SAUDACAO_WAKO = "Oi, eu sou o Wako";
 
-export function avisosWako(avisosEstoque: readonly string[], metas: readonly Planejamento[], financeiro?: { ganhos: number; gastos: number }) {
-  const avisos: string[] = [...avisosEstoque];
+export function avisosWako(avisosEstoque: readonly string[], metas: readonly Planejamento[], financeiro?: { ganhos: number; gastos: number }, avisosContas: readonly string[] = []) {
+  const avisos: string[] = [...avisosContas, ...avisosEstoque];
   for (const meta of metas) {
     if (meta.meta > 0 && meta.guardado >= meta.meta) avisos.push(`Meta atingida: ${meta.nome}!`);
   }
