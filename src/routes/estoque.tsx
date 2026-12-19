@@ -210,7 +210,7 @@ function Estoque() {
           <AlertDialogHeader>
             <AlertDialogTitle>Apagar produto?</AlertDialogTitle>
             <AlertDialogDescription>
-              {apagando ? `"${apagando.nome}" será removido do estoque. Essa ação não pode ser desfeita.` : ""}
+              {apagando ? `"${apagando.nome}" será removido do estoque e deixará de ser descontado nos serviços. Essa ação não pode ser desfeita.` : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
