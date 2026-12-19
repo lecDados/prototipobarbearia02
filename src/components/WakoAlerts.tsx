@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { usePlanejamentos } from "@/lib/planejamentos";
 import { resumoIndicadores } from "@/lib/indicadores";
-import { avisosWako, INTERVALO_AVISOS_WAKO, totalGastos } from "@/lib/avisos-wako";
+import { avisosWako, DURACAO_AVISO_WAKO, INTERVALO_APARICAO_WAKO, SAUDACAO_WAKO, totalGastos } from "@/lib/avisos-wako";
 import type { useFinanceiro } from "@/hooks/use-financeiro";
 import { Button } from "@/components/ui/button";
 
@@ -30,32 +30,49 @@ async function gastosPagos() {
 
 export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnType<typeof useFinanceiro>; onOpen: () => void; aberto: boolean }) {
   const { itens } = usePlanejamentos();
-  const [ativo, setAtivo] = useState(false);
   const [indice, setIndice] = useState(0);
+  const [visivel, setVisivel] = useState(false);
   const [hidratado, setHidratado] = useState(false);
-  useEffect(() => {
-    setHidratado(true);
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const atualizar = () => setAtivo(!media.matches);
-    atualizar();
-    media.addEventListener("change", atualizar);
-    return () => media.removeEventListener("change", atualizar);
-  }, []);
+  useEffect(() => setHidratado(true), []);
   const gastos = useQuery({ queryKey: ["wako-gastos-pagos"], queryFn: gastosPagos, enabled: hidratado, refetchInterval: 300000, staleTime: 0 });
   const avisos = avisosWako(resumoIndicadores().estoqueBaixo, itens,
     financeiro.pronto && !financeiro.erro && gastos.isSuccess && !gastos.isRefetchError
       ? { ganhos: financeiro.entradas, gastos: gastos.data + financeiro.saidas } : undefined);
   const chave = JSON.stringify(avisos);
   useEffect(() => setIndice(0), [chave]);
+
+  // O balão aparece logo ao abrir e depois a cada 10 minutos; some sozinho após alguns segundos.
+  // Nas aparições seguintes só aparece se houver um aviso de verdade (não a saudação).
+  const avisosRef = useRef(avisos);
+  avisosRef.current = avisos;
   useEffect(() => {
-    if (!ativo || avisos.length < 2) return;
-    const timer = setInterval(() => setIndice((i) => (i + 1) % avisos.length), INTERVALO_AVISOS_WAKO);
-    return () => clearInterval(timer);
-  }, [ativo, chave, avisos.length]);
-  return <div className="desktop-glass desktop-wako-bubble desktop-wako-alerts" aria-label="Avisos do Wako">
+    if (!hidratado) return;
+    let esconder: ReturnType<typeof setTimeout> | undefined;
+    const mostrar = (inicial: boolean) => {
+      const lista = avisosRef.current;
+      if (!inicial && lista[0] === SAUDACAO_WAKO) return;
+      if (!inicial) setIndice((i) => (i + 1) % lista.length);
+      setVisivel(true);
+      clearTimeout(esconder);
+      esconder = setTimeout(() => setVisivel(false), DURACAO_AVISO_WAKO);
+    };
+    const inicio = setTimeout(() => mostrar(true), 2000);
+    const ciclo = setInterval(() => mostrar(false), INTERVALO_APARICAO_WAKO);
+    return () => {
+      clearTimeout(inicio);
+      clearInterval(ciclo);
+      clearTimeout(esconder);
+    };
+  }, [hidratado]);
+
+  // Com o chat aberto o balão não precisa ficar na tela.
+  useEffect(() => {
+    if (aberto) setVisivel(false);
+  }, [aberto]);
+
+  return <div className="desktop-glass desktop-wako-bubble desktop-wako-alerts" aria-label="Avisos do Wako" data-aberto={visivel ? "true" : "false"} aria-hidden={!visivel}>
     <Button variant="ghost" className="wako-alert-text" onClick={onOpen} aria-expanded={aberto}>
       <span role="status" data-testid="wako-aviso">{avisos[indice % avisos.length]}</span>
     </Button>
-    
   </div>;
 }
