@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAssinantes } from "@/hooks/use-assinantes";
-import { linkWhatsAppPagamento, PRECOS_PLANO, type PlanoAssinatura } from "@/lib/assinantes";
+import { linkWhatsAppPagamento, PRECOS_PLANO, rotuloPlano, type PlanoAssinatura } from "@/lib/assinantes";
 import { formatBRL } from "@/lib/financeiro";
 
 export const Route = createFileRoute("/_authenticated/assinantes")({
@@ -100,7 +100,7 @@ function AssinantesPage() {
                 <div key={item.id} className="py-4">
                   <div className="min-w-0">
                     <p className="break-words text-sm font-semibold">{item.nome}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Plano {item.plano} · {formatBRL(item.valorMensal)}/mês</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{rotuloPlano(item.plano)} · {formatBRL(item.valorMensal)}/mês</p>
                     <p className="mt-1 break-words text-xs text-muted-foreground">WhatsApp: {item.whatsapp}</p>
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -175,7 +175,7 @@ function AssinantesPage() {
                     <p className="truncate text-sm font-semibold">{item.nome}</p>
                     <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Crown size={13} aria-hidden="true" />
-                      Plano {item.plano} · {formatBRL(item.valorMensal)}/mês
+                      {rotuloPlano(item.plano)} · {formatBRL(item.valorMensal)}/mês
                     </p>
                   </div>
                   <Button
