@@ -42,6 +42,7 @@ export function PersonalizarEditor({ valor, onSaved }: { valor: Personalizacao; 
   const [busy, setBusy] = useState(false);
   const [erro, setErro] = useState("");
   const [salvoAgora, setSalvoAgora] = useState(false);
+  const [focarCombo, setFocarCombo] = useState<number | null>(null);
 
   // depois de salvar (ou recarregar) o rascunho volta a ser igual ao que está no servidor
   useEffect(() => {
@@ -57,6 +58,12 @@ export function PersonalizarEditor({ valor, onSaved }: { valor: Personalizacao; 
     setDraft((d) => ({ ...d, planosExtras: d.planosExtras.map((x, j) => (j === i ? { ...x, ...parcial } : x)) }));
   const mudarCombo = (i: number, parcial: Partial<Combo>) =>
     setDraft((d) => ({ ...d, combos: d.combos.map((c, j) => (j === i ? { ...c, ...parcial } : c)) }));
+
+  const adicionarCombo = () =>
+    setDraft((d) => {
+      setFocarCombo(d.combos.length); // o novo combo já abre com o cursor no nome
+      return { ...d, combos: [...d.combos, { nome: "", preco: 0, descricao: "" }] };
+    });
 
   const adicionarPlano = () =>
     setDraft((d) => {
@@ -156,7 +163,17 @@ export function PersonalizarEditor({ valor, onSaved }: { valor: Personalizacao; 
       </Panel>
 
       <Panel eyebrow="Fila online" title="Combos">
-        <p className="-mt-1 text-sm text-muted-foreground">Os combos entram como serviço na fila do cliente.</p>
+        <div className="-mt-1 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted-foreground">
+            Os combos entram como serviço na fila do cliente. {draft.combos.length}/{MAX_COMBOS}
+          </p>
+          {draft.combos.length < MAX_COMBOS && (
+            <Button type="button" variant="outline" size="sm" onClick={adicionarCombo} className="rounded-full">
+              <Plus size={14} aria-hidden="true" />
+              Adicionar combo
+            </Button>
+          )}
+        </div>
         <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(15rem, 1fr))" }}>
           {draft.combos.map((combo, i) => (
             <article key={i} className="flex flex-col rounded-xl border border-border bg-background p-3">
@@ -165,6 +182,7 @@ export function PersonalizarEditor({ valor, onSaved }: { valor: Personalizacao; 
                   aria-label={`Nome do combo ${i + 1}`}
                   title="Nome do combo"
                   maxLength={40}
+                  autoFocus={focarCombo === i}
                   placeholder="Nome do combo"
                   value={combo.nome}
                   onChange={(e) => mudarCombo(i, { nome: e.target.value })}
@@ -199,7 +217,7 @@ export function PersonalizarEditor({ valor, onSaved }: { valor: Personalizacao; 
           {draft.combos.length < MAX_COMBOS && (
             <button
               type="button"
-              onClick={() => setDraft((d) => ({ ...d, combos: [...d.combos, { nome: "", preco: 0, descricao: "" }] }))}
+              onClick={adicionarCombo}
               className="flex min-h-[10rem] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border text-sm font-medium text-muted-foreground transition hover:border-primary/50 hover:text-foreground"
             >
               <span className="flex size-10 items-center justify-center rounded-full bg-secondary"><Plus size={18} aria-hidden="true" /></span>
