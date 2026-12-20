@@ -10,7 +10,7 @@ import {
   Menu,
   MessageCircle,
   Scissors,
-  SlidersHorizontal,
+  Pencil,
   Star,
   Users,
   WalletCards,
@@ -51,7 +51,7 @@ export const navigation = [
   { label: "Estoque", icon: Boxes, to: "/estoque" },
   { label: "Fila online", icon: ListOrdered, to: "/fila" },
   { label: "Assinantes", icon: Crown, to: "/assinantes" },
-  { label: "Personalizar", icon: SlidersHorizontal, to: "/personalizar" },
+  { label: "Personalizar", icon: Pencil, to: "/personalizar" },
 ] as const;
 
 export function AppShell({
