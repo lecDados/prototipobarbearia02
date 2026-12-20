@@ -1,46 +1,24 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
-import { useCallback, useEffect, useState } from "react";
-import { AppShell, PageHeader, pageHead } from "@/components/AppShell";
-import { PersonalizarEditor } from "@/components/PersonalizarEditor";
-import { lerPersonalizacao, type Personalizacao } from "@/lib/personalizacao";
-import { lerPersonalizacaoPainel } from "@/lib/fila-painel.functions";
+import { expect, it } from "vitest";
+import { MAX_PLANOS_EXTRAS, lerPersonalizacao, personalizacaoPadrao, personalizacaoSchema } from "./personalizacao";
+import { rotuloPlano } from "./assinantes";
 
-export const Route = createFileRoute("/_authenticated/personalizar")({
-  head: () => pageHead("Personalizar", "Edite os planos de assinatura, a promoção e os combos exibidos na fila online dos clientes."),
-  component: Personalizar,
+it("dados antigos, sem planos extras, continuam válidos", () => {
+  const { planosExtras: _ignorado, ...antigo } = personalizacaoPadrao;
+  const lido = lerPersonalizacao(antigo);
+  expect(lido.planosExtras).toEqual([]);
+  expect(lido.basico.nome).toBe("Plano básico");
 });
-
-function Personalizar() {
-  const consultar = useServerFn(lerPersonalizacaoPainel);
-  const [valor, setValor] = useState<Personalizacao | null>(null);
-  const [erro, setErro] = useState("");
-
-  const carregar = useCallback(async () => {
-    try {
-      const resultado = await consultar({});
-      setValor(lerPersonalizacao(resultado.personalizacao));
-      setErro("");
-    } catch {
-      setErro("Não foi possível carregar a personalização. Tente novamente.");
-    }
-  }, [consultar]);
-
-  useEffect(() => {
-    void carregar();
-  }, [carregar]);
-
-  return (
-    <AppShell>
-      <div className="mx-auto max-w-5xl">
-        <PageHeader eyebrow="Fila online" title="Personalizar" />
-        {erro && <p role="alert" className="mt-4 text-sm text-destructive">{erro}</p>}
-        {!valor && !erro ? (
-          <p className="mt-8 text-sm text-muted-foreground">Carregando…</p>
-        ) : valor ? (
-          <PersonalizarEditor valor={valor} onSaved={() => void carregar()} />
-        ) : null}
-      </div>
-    </AppShell>
-  );
-}
+it("aceita planos extras com selo e limita a quantidade", () => {
+  const extra = { nome: "Plano Gold", preco: 199.9, beneficios: ["Cortes ilimitados"], selo: "Melhor valor" };
+  expect(personalizacaoSchema.safeParse({ ...personalizacaoPadrao, planosExtras: [extra] }).success).toBe(true);
+  expect(personalizacaoSchema.safeParse({ ...personalizacaoPadrao, planosExtras: Array(MAX_PLANOS_EXTRAS + 1).fill(extra) }).success).toBe(false);
+});
+it("plano extra sem benefício é recusado", () => {
+  const extra = { nome: "Plano Gold", preco: 10, beneficios: [], selo: "" };
+  expect(personalizacaoSchema.safeParse({ ...personalizacaoPadrao, planosExtras: [extra] }).success).toBe(false);
+});
+it("mostra o nome do plano sem repetir a palavra Plano", () => {
+  expect(rotuloPlano("Pro")).toBe("Plano Pro");
+  expect(rotuloPlano("Básico")).toBe("Plano Básico");
+  expect(rotuloPlano("Plano Gold")).toBe("Plano Gold");
+});
