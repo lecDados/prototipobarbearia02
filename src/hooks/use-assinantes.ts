@@ -32,7 +32,7 @@ export function useAssinantes() {
         id: item.id,
         nome: item.nome,
         whatsapp: item.whatsapp,
-        plano: item.plano as PlanoAssinatura,
+        plano: item.plano,
         valorMensal: Number(item.valor_mensal),
       });
       setAssinantes((data ?? []).filter((item) => item.status === "ativa").map(converter));
