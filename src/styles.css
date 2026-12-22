@@ -280,6 +280,80 @@
 [data-tema="verde-escuro"] { --t-h: 150; --t-c: 0.13; }
 [data-tema="roxo-escuro"] { --t-h: 305; --t-c: 0.13; }
 [data-tema="dourado-escuro"] { --t-h: 85; --t-c: 0.14; }
+  /* ---------- Temas: complemento (cores extras de cada tema) ---------- */
+
+/* Todos os temas extras: degradês da marca, destaque e cartões de estatística na cor do tema */
+[data-tema="claro"],
+[data-tema="rosa-escuro"],
+[data-tema="rosa-claro"],
+[data-tema="azul-escuro"],
+[data-tema="azul-claro"],
+[data-tema="verde-escuro"],
+[data-tema="roxo-escuro"],
+[data-tema="dourado-escuro"] {
+  --brand-a: oklch(0.86 0.04 calc(var(--t-h) - 20));
+  --brand-b: oklch(0.92 0.09 var(--t-h));
+  --brand-c: oklch(0.88 0.05 calc(var(--t-h) + 30));
+  --hero-base: oklch(0.88 0.03 var(--t-h));
+  --hero-1: oklch(0.92 0.09 var(--t-h));
+  --hero-2: oklch(0.86 0.04 calc(var(--t-h) - 20));
+  --hero-3: oklch(0.88 0.05 calc(var(--t-h) + 30));
+  --highlight: var(--primary);
+  --highlight-foreground: var(--primary-foreground);
+  --queue-action: var(--accent);
+  --queue-action-hover: color-mix(in oklab, var(--accent) 85%, black);
+  --queue-action-foreground: var(--accent-foreground);
+  --stat-blue: var(--card);
+  --stat-blue-strong: var(--secondary);
+  --stat-blue-border: var(--border);
+  --stat-blue-foreground: var(--foreground);
+  --stat-blue-muted: var(--muted-foreground);
+  --surface-dark-foreground: var(--foreground);
+  --surface-dark-muted: var(--muted-foreground);
+  --surface-dark-border: var(--border);
+  --shadow-glow: 0 14px 34px -18px color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+/* Extras dos temas escuros */
+[data-tema="rosa-escuro"],
+[data-tema="azul-escuro"],
+[data-tema="verde-escuro"],
+[data-tema="roxo-escuro"],
+[data-tema="dourado-escuro"] {
+  --surface-dark: oklch(0.196 0.02 var(--t-h));
+  --surface-dark-hover: oklch(1 0 0 / 7%);
+  --pro: oklch(0.3 0.05 var(--t-h));
+  --pro-foreground: oklch(0.92 0.09 var(--t-h));
+  --pro-border: oklch(0.82 var(--t-c) var(--t-h) / 45%);
+  --pro-a: oklch(0.36 0.055 var(--t-h));
+  --pro-c: oklch(0.25 0.035 var(--t-h));
+  --tint-a: oklch(0.3 0.025 var(--t-h) / 80%);
+  --tint-b: oklch(0.3 0.025 calc(var(--t-h) + 40) / 80%);
+}
+
+/* Extras dos temas claros (verde, vermelho e brilhos mais escuros para dar contraste) */
+[data-tema="claro"],
+[data-tema="rosa-claro"],
+[data-tema="azul-claro"] {
+  --surface-dark: oklch(0.94 0.012 var(--t-h));
+  --surface-dark-hover: oklch(0 0 0 / 6%);
+  --pro: oklch(0.93 0.05 var(--t-h));
+  --pro-foreground: oklch(0.32 0.08 var(--t-h));
+  --pro-border: oklch(0.55 var(--t-c) var(--t-h) / 45%);
+  --pro-a: oklch(0.96 0.04 var(--t-h));
+  --pro-c: oklch(0.9 0.05 var(--t-h));
+  --success: oklch(0.45 0.12 150);
+  --success-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.55 0.2 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --star: oklch(0.7 0.15 85);
+  --rating-track: oklch(0 0 0 / 8%);
+  --tint-a: oklch(0.95 0.03 var(--t-h) / 80%);
+  --tint-b: oklch(0.95 0.03 calc(var(--t-h) + 40) / 80%);
+  --floating-queue: var(--primary);
+  --floating-queue-foreground: var(--primary-foreground);
+  --shadow-soft: 0 18px 40px -22px oklch(0.3 0.02 var(--t-h) / 35%);
+}
 
 @layer base {
   * {
@@ -306,7 +380,8 @@
   }
 
   .bg-gradient-brand {
-    background-image: linear-gradient(120deg, #c9d6c4 0%, #e6ea9a 52%, #cfd6f0 100%);
+    background-image: linear-gradient(120deg, var(--brand-a, #c9d6c4) 0%, var(--brand-b, #e6ea9a) 52%, var(--brand-c, #cfd6f0) 100%);
+  
   }
 
   /* Cartão com a mesma cor do balão flutuante: tinta escura sobre o degradê claro */
@@ -317,11 +392,12 @@
 
   /* Banner grande (cartão em degradê da referência) */
   .bg-gradient-hero {
-    background-color: #d3dcc9;
+    background-color: var(--hero-base, #d3dcc9);
     background-image:
-      radial-gradient(120% 95% at 100% 0%, #e4e69a 0%, transparent 58%),
-      radial-gradient(110% 100% at 0% 0%, #c3d3c0 0%, transparent 62%),
-      radial-gradient(130% 95% at 50% 125%, #cdd3f2 0%, transparent 62%);
+      radial-gradient(120% 95% at 100% 0%, var(--hero-1, #e4e69a) 0%, transparent 58%),
+      radial-gradient(110% 100% at 0% 0%, var(--hero-2, #c3d3c0) 0%, transparent 62%),
+      radial-gradient(130% 95% at 50% 125%, var(--hero-3, #cdd3f2) 0%, transparent 62%);
+ 
   }
 
   .bg-gradient-stat {
@@ -343,7 +419,8 @@
 
   /* Cartão do plano Pro: profundidade suave sobre o tom pro */
   .bg-gradient-pro {
-    background-image: linear-gradient(155deg, oklch(0.38 0.055 111) 0%, var(--pro) 58%, oklch(0.27 0.035 111) 100%);
+    background-image: linear-gradient(155deg, var(--pro-a, oklch(0.38 0.055 111)) 0%, var(--pro) 58%, var(--pro-c, oklch(0.27 0.035 111)) 100%);
+ 
   }
 
   .text-glow-star {
@@ -449,6 +526,11 @@
 }
 #lovable-badge {
   display: none !important;
+}
+  /* Wako: o vidro tem texto branco, então nos temas claros ganha um fundo escuro da cor do tema */
+:is([data-tema="claro"], [data-tema="rosa-claro"], [data-tema="azul-claro"]) .wako-card,
+:is([data-tema="claro"], [data-tema="rosa-claro"], [data-tema="azul-claro"]) .wako__bubble {
+  background-color: oklch(0.3 0.03 var(--t-h));
 }
 
 /* Management-only glass theme. Public and welcome pages keep their own tokens. */
