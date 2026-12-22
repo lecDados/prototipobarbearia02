@@ -103,6 +103,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "/manifest.webmanifest",
       },
     ],
+    // Aplica o tema salvo antes da tela aparecer, para não piscar o tema escuro.
+    scripts: [
+      {
+        children: `try{var t=localStorage.getItem("barbearia:tema");if(t&&/^[a-z-]+$/.test(t))document.documentElement.setAttribute("data-tema",t)}catch(e){}`,
+      },
+    ],
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -112,7 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
