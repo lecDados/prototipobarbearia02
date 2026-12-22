@@ -19,6 +19,7 @@ import { DesktopDashboard } from "@/components/DesktopDashboard";
 import { getBotReply, navigation, NotificationBell, type ChatMessage } from "@/components/AppShell";
 import { MenuNotificationDot } from "@/components/MenuNotifications";
 import { WakoAlerts } from "@/components/WakoAlerts";
+import { WakoAcenando } from "@/components/WakoAcenando";
 import { BuscaGlobal } from "@/components/BuscaGlobal";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { usePerfil } from "@/hooks/use-perfil";
@@ -302,6 +303,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
   const dashboard = path === "/dashboard";
   const [menuAberto, setMenuAberto] = useState(false);
   useEffect(() => setMenuAberto(false), [path]);
+  const [avisoNovo, setAvisoNovo] = useState(0);
   const [chatAberto, setChatAberto] = useState(false);
   const [lancAberto, setLancAberto] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([mensagemInicial]);
@@ -344,8 +346,8 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
       </div>
       <Dialog open={menuAberto} onOpenChange={setMenuAberto}><DialogContent className="desktop-menu-dialog"><DialogTitle className="sr-only">Menu do painel</DialogTitle><DialogDescription className="sr-only">Black Studio</DialogDescription>{menu(true)}</DialogContent></Dialog>
       {showChat && <div className="desktop-wako-anchor">
-        <Button variant="ghost" aria-label={chatAberto ? "Fechar chat do Wako" : "Abrir chat do Wako"} aria-expanded={chatAberto} onClick={() => setChatAberto((v) => !v)} className="desktop-wako-trigger"><img src={wakoImg} alt="Wako" draggable={false} /></Button>
-        <WakoAlerts financeiro={financeiro} aberto={chatAberto} onOpen={() => setChatAberto((v) => !v)} />
+                <Button variant="ghost" aria-label={chatAberto ? "Fechar chat do Wako" : "Abrir chat do Wako"} aria-expanded={chatAberto} onClick={() => setChatAberto((v) => !v)} className="desktop-wako-trigger"><WakoAcenando sinal={messages.length + avisoNovo} /></Button>
+                <WakoAlerts financeiro={financeiro} aberto={chatAberto} onOpen={() => setChatAberto((v) => !v)} onNovoAviso={() => setAvisoNovo((n) => n + 1)} />
         {largo && chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} /></div>}
       </div>}
       {showChat && !largo && <Dialog open={chatAberto} onOpenChange={setChatAberto}><DialogContent className="desktop-chat-sheet"><DialogTitle className="sr-only">Chat do Wako</DialogTitle><DialogDescription className="sr-only">Assistente pessoal</DialogDescription><ChatWako messages={messages} onSend={enviar} /></DialogContent></Dialog>}
