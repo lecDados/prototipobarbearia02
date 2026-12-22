@@ -15,7 +15,7 @@ const comboSchema = z.object({
   descricao: z.string().trim().min(1).max(600),
 });
 
-export const MAX_COMBOS = 5;
+export const MAX_COMBOS = 20;
 
 // Exemplos iniciais: o barbeiro edita tudo em Personalizar.
 const combosPadrao = [
