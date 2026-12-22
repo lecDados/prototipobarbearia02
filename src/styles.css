@@ -471,7 +471,7 @@
   .desktop-wako-anchor { position: absolute; bottom: 154px; left: 7px; z-index: 35; }
   .desktop-wako-trigger { position: relative; display: flex; height: 96px; width: 212px; align-items: center; justify-content: flex-start; overflow: visible; padding: 0; background: transparent; }
   .desktop-wako-trigger:hover { background: transparent; }
-  .desktop-wako-trigger img { width: 80px; height: 88px; flex-shrink: 0; object-fit: cover; object-position: 50% 30%; border-radius: 50%; }
+    .desktop-wako-trigger img, .desktop-wako-trigger video { display: block; width: 80px; height: 88px; flex-shrink: 0; object-fit: cover; object-position: 50% 30%; border-radius: 50%; }
   .desktop-wako-bubble { position: absolute; top: -6px; left: 72px; padding: 12px; border-radius: 16px 16px 16px 4px; font-size: 12px; font-weight: 400; }
   .desktop-wako-alerts { display: flex; align-items: center; width: 235px; max-width: calc(100vw - 100px); white-space: normal; }
   .wako-alert-text { flex: 1; min-width: 0; height: auto; padding: 0; white-space: normal; text-align: left; font-size: 12px; font-weight: 400; }
@@ -522,7 +522,7 @@
   .desktop-plan > div { justify-content: center; }
   .desktop-wako-anchor { left: 0; }
   .desktop-wako-trigger { width: 150px; }
-  .desktop-wako-trigger img { width: 65px; height: 72px; }
+  .desktop-wako-trigger img, .desktop-wako-trigger video { width: 65px; height: 72px; }
   .desktop-wako-bubble { left: 45px; top: -18px; }
   .desktop-scroll { padding: 18px; }
   .desktop-topbar { padding: 0 18px; }
@@ -588,7 +588,7 @@ body:has(.desktop-workspace) [role="dialog"] :is(.bg-card, .bg-surface-dark) { b
   .desktop-workspace[data-dashboard="true"] .desktop-page-content > div > div.md\:hidden { display: none; }
   .desktop-wako-anchor { position: fixed; right: 18px; bottom: max(18px, env(safe-area-inset-bottom)); left: auto; }
   .desktop-wako-trigger { width: 48px; height: 48px; }
-  .desktop-wako-trigger img { width: 48px; height: 48px; }
+  .desktop-wako-trigger img, .desktop-wako-trigger video { width: 48px; height: 48px; }
   .desktop-wako-bubble { top: auto; bottom: 58px; right: 0; left: auto; width: 235px; padding: 8px 12px; }
   .desktop-wako-alerts { transform-origin: 100% 100%; }
   .desktop-wako-introduced { display: none; }
