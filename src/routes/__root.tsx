@@ -1,5 +1,6 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { aplicarTema, lerTema } from "@/lib/temas";
 import {
   Outlet,
   Link,
@@ -135,6 +136,11 @@ function RootComponent() {
     });
     return () => data.subscription.unsubscribe();
   }, [router, queryClient]);
+
+  // Aplica o tema salvo neste aparelho ao abrir o sistema (hoje só o Escuro está liberado).
+  useEffect(() => {
+    aplicarTema(lerTema());
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
