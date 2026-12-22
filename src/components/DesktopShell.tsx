@@ -22,8 +22,7 @@ import { WakoAlerts } from "@/components/WakoAlerts";
 import { BuscaGlobal } from "@/components/BuscaGlobal";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { usePerfil } from "@/hooks/use-perfil";
-import { MenuPerfil } from "@/components/MenuPerfil";
-import { usePerfil } from "@/hooks/use-perfil";
+
 
 /** true só no navegador e quando a largura bate com a media query. */
 export function useMidia(query: string) {
