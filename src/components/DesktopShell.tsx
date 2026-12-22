@@ -22,6 +22,8 @@ import { WakoAlerts } from "@/components/WakoAlerts";
 import { BuscaGlobal } from "@/components/BuscaGlobal";
 import { MenuPerfil } from "@/components/MenuPerfil";
 import { usePerfil } from "@/hooks/use-perfil";
+import { MenuPerfil } from "@/components/MenuPerfil";
+import { usePerfil } from "@/hooks/use-perfil";
 
 /** true só no navegador e quando a largura bate com a media query. */
 export function useMidia(query: string) {
@@ -57,12 +59,13 @@ function Perfil({ financeiro, compacto = false }: { financeiro: ReturnType<typeo
   const meta = itens.reduce((t, p) => t + p.meta, 0);
   const guardado = itens.reduce((t, p) => t + p.guardado, 0);
   const pct = meta > 0 ? Math.min(100, Math.round((guardado / meta) * 100)) : 0;
-  if (compacto) return <div className="bg-gradient-brand flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold text-primary-foreground" aria-label="Vanio Black">VB</div>;
+  const perfil = usePerfil();
+  if (compacto) return <div className="bg-gradient-brand flex h-11 w-11 items-center justify-center rounded-full text-sm font-bold text-primary-foreground" aria-label={perfil.nome}>{perfil.iniciais}</div>;
   return (
     <section className="rounded-lg border border-border bg-card p-4 shadow-soft">
       <div className="flex items-center gap-3">
-        <div className="bg-gradient-brand flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-primary-foreground">VB</div>
-        <div className="min-w-0"><p className="truncate text-sm font-semibold">Vanio Black</p><p className="text-xs text-muted-foreground">Barbeiro</p></div>
+        <div className="bg-gradient-brand flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-primary-foreground">{perfil.iniciais}</div>
+        <div className="min-w-0"><p className="truncate text-sm font-semibold">{perfil.nome}</p><p className="text-xs text-muted-foreground">Barbeiro</p></div>
       </div>
       <p className="mt-4 text-xs text-muted-foreground">Saldo total</p>
       <p className="text-2xl font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</p>
@@ -327,7 +330,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
             <div className="desktop-mobile-brand"><Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}><Menu size={20} /></Button><Link to="/dashboard" className="text-sm font-semibold">Black Studio</Link></div>
            <BuscaGlobal />
             <div className="desktop-topbar-widgets">
-              <div className="desktop-profile-pill"><span className="desktop-avatar h-6 w-6 text-[10px]">VB</span><span className="desktop-profile-name">Vanio Black</span></div>
+              <MenuPerfil />
               <div className="desktop-balance-pill"><span className="desktop-balance-label text-muted-foreground">Saldo total</span><strong className="font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></div>
               <NotificationBell />
               {!dashboard && <Button variant="outline" size="icon" title="Lançamentos" aria-label={lancAberto ? "Fechar lançamentos" : "Abrir lançamentos"} aria-expanded={lancAberto} onClick={alternarLanc} className="desktop-pill h-9 w-9 shrink-0">{lancAberto ? <PanelRightClose size={16} /> : <PanelRightOpen size={16} />}</Button>}
