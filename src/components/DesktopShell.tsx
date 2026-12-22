@@ -1,6 +1,6 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
 import { ClientOnly, Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, Clock3, Crown, Menu, PanelRightClose, PanelRightOpen, Search, Scissors, Users, X } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, Crown, Menu, PanelRightClose, PanelRightOpen, Scissors, Users, X } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { useFinanceiro } from "@/hooks/use-financeiro";
 import { useDashboard } from "@/hooks/use-dashboard";
@@ -19,6 +19,9 @@ import { DesktopDashboard } from "@/components/DesktopDashboard";
 import { getBotReply, navigation, NotificationBell, type ChatMessage } from "@/components/AppShell";
 import { MenuNotificationDot } from "@/components/MenuNotifications";
 import { WakoAlerts } from "@/components/WakoAlerts";
+import { BuscaGlobal } from "@/components/BuscaGlobal";
+import { MenuPerfil } from "@/components/MenuPerfil";
+import { usePerfil } from "@/hooks/use-perfil";
 
 /** true só no navegador e quando a largura bate com a media query. */
 export function useMidia(query: string) {
@@ -322,7 +325,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
         <div className="desktop-main">
           <header className="desktop-topbar">
             <div className="desktop-mobile-brand"><Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setMenuAberto(true)}><Menu size={20} /></Button><Link to="/dashboard" className="text-sm font-semibold">Black Studio</Link></div>
-            <div className="desktop-search" aria-hidden="true"><Search size={17} strokeWidth={1.5} /><span /></div>
+           <BuscaGlobal />
             <div className="desktop-topbar-widgets">
               <div className="desktop-profile-pill"><span className="desktop-avatar h-6 w-6 text-[10px]">VB</span><span className="desktop-profile-name">Vanio Black</span></div>
               <div className="desktop-balance-pill"><span className="desktop-balance-label text-muted-foreground">Saldo total</span><strong className="font-semibold">{financeiro.pronto ? formatBRL(financeiro.saldo) : "—"}</strong></div>
