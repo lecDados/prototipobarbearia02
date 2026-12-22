@@ -1,3 +1,4 @@
+import { TemaCard } from "@/components/TemaCard";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useState } from "react";
@@ -40,6 +41,7 @@ function Personalizar() {
         ) : valor ? (
           <PersonalizarEditor valor={valor} onSaved={() => void carregar()} />
         ) : null}
+        <TemaCard />
       </div>
     </AppShell>
   );
