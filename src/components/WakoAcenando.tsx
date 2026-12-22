@@ -37,7 +37,8 @@ export function WakoAcenando({ sinal }: { sinal: number }) {
       playsInline
       preload="auto"
       aria-label="Wako"
-      onEnded={(e) => { e.currentTarget.currentTime = 0; }}
+            onEnded={(e) => { e.currentTarget.currentTime = 0; }}
+      onPointerEnter={acenar}
     />
   );
 }
