@@ -51,7 +51,7 @@ export function TemaCard() {
 
   return (
     <Panel eyebrow="Aparência" title="Tema do sistema" className="mt-5">
-      <p className="-mt-2 text-sm text-muted-foreground">Escolha as cores do sistema. Mais temas no plano Pro.</p>
+      <p className="-mt-2 text-sm text-muted-foreground">Escolha as cores do sistema. A escolha fica salva neste aparelho.</p>
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {TEMAS.map((tema) =>
           tema.liberado ? (
