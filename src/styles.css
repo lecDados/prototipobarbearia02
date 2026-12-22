@@ -444,7 +444,7 @@
   .desktop-topbar-widgets { display: flex; flex-shrink: 0; align-items: center; gap: 12px; }
   .desktop-profile-pill, .desktop-balance-pill { display: flex; min-height: 34px; flex-shrink: 0; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--desktop-rim); border-radius: 999px; background: var(--desktop-glass); font-size: 12px; }
   .desktop-profile-pill { padding-left: 5px; }
-    button.desktop-profile-pill { cursor: pointer; color: inherit; transition: background 0.15s, border-color 0.15s; }
+  button.desktop-profile-pill { cursor: pointer; color: inherit; transition: background 0.15s, border-color 0.15s; }
   button.desktop-profile-pill:hover, button.desktop-profile-pill[data-state="open"] { background: var(--desktop-glass-raised); }
   button.desktop-profile-pill:focus-visible { outline: 2px solid var(--desktop-lime); outline-offset: 2px; }
   .desktop-avatar { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid var(--desktop-rim); border-radius: 50%; background: var(--desktop-glass-raised); }
