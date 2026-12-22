@@ -10,14 +10,14 @@ export type Tema = { id: TemaId; nome: string; liberado: boolean };
 
 export const TEMAS: Tema[] = [
   { id: "escuro", nome: "Escuro (principal)", liberado: true },
-  { id: "claro", nome: "Claro", liberado: true },
-  { id: "rosa-escuro", nome: "Rosa escuro", liberado: true },
-  { id: "rosa-claro", nome: "Rosa claro", liberado: true },
-  { id: "azul-escuro", nome: "Azul escuro", liberado: true },
-  { id: "azul-claro", nome: "Azul claro", liberado: true },
-  { id: "verde-escuro", nome: "Verde escuro", liberado: true },
-  { id: "roxo-escuro", nome: "Roxo escuro", liberado: true },
-  { id: "dourado-escuro", nome: "Dourado escuro", liberado: true },
+  { id: "claro", nome: "Claro", liberado: false },
+  { id: "rosa-escuro", nome: "Rosa escuro", liberado: false },
+  { id: "rosa-claro", nome: "Rosa claro", liberado: false },
+  { id: "azul-escuro", nome: "Azul escuro", liberado: false },
+  { id: "azul-claro", nome: "Azul claro", liberado: false },
+  { id: "verde-escuro", nome: "Verde escuro", liberado: false },
+  { id: "roxo-escuro", nome: "Roxo escuro", liberado: false },
+  { id: "dourado-escuro", nome: "Dourado escuro", liberado: false },
 ];
 export const TEMA_PADRAO: TemaId = "escuro";
 const CHAVE = "barbearia:tema";
