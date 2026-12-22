@@ -16,9 +16,10 @@ export function WakoAcenando({ sinal }: { sinal: number }) {
     void video.play().catch(() => {});
   }, []);
 
-  useEffect(() => {
+    useEffect(() => {
+    const inicio = setTimeout(acenar, 2000);
     const timer = setInterval(acenar, INTERVALO_ACENO);
-    return () => clearInterval(timer);
+    return () => { clearTimeout(inicio); clearInterval(timer); };
   }, [acenar]);
 
   useEffect(() => {
