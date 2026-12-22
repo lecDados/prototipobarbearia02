@@ -38,7 +38,7 @@ async function contasAbertas() {
   return (data ?? []) as { name: string; due_date: string; status: string }[];
 }
 
-export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnType<typeof useFinanceiro>; onOpen: () => void; aberto: boolean }) {
+export function WakoAlerts({ financeiro, onOpen, aberto, onNovoAviso }: { financeiro: ReturnType<typeof useFinanceiro>; onOpen: () => void; aberto: boolean; onNovoAviso?: () => void }) {
   const { itens } = usePlanejamentos();
   const [indice, setIndice] = useState(0);
   const [visivel, setVisivel] = useState(false);
@@ -53,6 +53,7 @@ export function WakoAlerts({ financeiro, onOpen, aberto }: { financeiro: ReturnT
     avisosContas(contas.data ?? [], diaSaoPaulo()));
   const chave = JSON.stringify(avisos);
   useEffect(() => setIndice(0), [chave]);
+  useEffect(() => { if (indice > 0) onNovoAviso?.(); }, [indice]);
 
   // O balão aparece logo ao abrir e depois a cada 10 minutos; some sozinho após alguns segundos.
   // Nas aparições seguintes só aparece se houver um aviso de verdade (não a saudação).
