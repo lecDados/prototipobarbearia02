@@ -329,7 +329,13 @@ export function NotificationBell() {
   );
 }
 
-export type ChatMessage = { from: "user" | "bot"; text: string; pro?: boolean };
+export type OpcaoChat = {
+  label: string;
+  to?: "/dashboard" | "/contas" | "/assinantes" | "/funcionarios" | "/estoque" | "/fila" | "/personalizar" | "/servicos";
+  resposta?: string;
+  enviar?: string;
+};
+export type ChatMessage = { from: "user" | "bot"; text: string; pro?: boolean; opcoes?: OpcaoChat[] };
 
 const normalize = (text: string) =>
   text
@@ -340,7 +346,7 @@ const normalize = (text: string) =>
 export function getBotReply(input: string, financeiro: ReturnType<typeof useFinanceiro>, agenda?: ReturnType<typeof useDashboard>): ChatMessage {
   const text = normalize(input);
   const asksForAction =
-    /\b(cadastr|cri|adicion|inclu|inser|registr|apag|exclu|remov|alter|edit|atualiz|marc|agend|lanc)\w*/.test(
+    /\b(cadastr|cri|adicion|inclu|inser|registr|apag|exclu|remov|alter|edit|atualiz|marc|agendar|agende|lanc)\w*/.test(
       text,
     );
 
@@ -384,6 +390,57 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
       from: "bot",
       text: `**Financeiro:** ganhos de hoje de ${formatBRL(financeiro.ganhosHoje)} e saldo de ${formatBRL(financeiro.saldo)}.${agenda ? ` A agenda tem ${agenda.agendamentosHoje} reservas hoje e ${agenda.aguardando} clientes aguardando.` : " Consulte a dashboard para a agenda atual."}`,
     };
+  }
+  if (/\b(conta|contas|pagar|pagamento|pagamentos|boleto|boletos|funcionario|funcionarios|barbeiro|barbeiros|vale|vales)\b/.test(text)) {
+    return {
+      from: "bot",
+      text: "Você quer **pagar um barbeiro**?",
+      opcoes: [
+        { label: "Sim", to: "/contas", resposta: "Certo! Abrindo **Contas** para você pagar o funcionário." },
+        { label: "Ver contas a pagar", to: "/contas", resposta: "Abrindo **Contas**." },
+        { label: "Não", resposta: "Tudo bem! Me chame quando precisar." },
+      ],
+    };
+  }
+  if (/\b(assinante|assinantes|assinatura|assinaturas|plano|planos|mensalidade|mensalidades)\b/.test(text)) {
+    return {
+      from: "bot",
+      text: "Quer abrir a lista de **assinantes** ou ajustar os **planos mensais** que o cliente vê na fila?",
+      opcoes: [
+        { label: "Ver assinantes", to: "/assinantes", resposta: "Abrindo **Assinantes**." },
+        { label: "Editar planos", to: "/personalizar", resposta: "Abrindo **Personalizar**." },
+        { label: "Agora não", resposta: "Combinado! Estou por aqui." },
+      ],
+    };
+  }
+  if (/\b(meta|metas|objetivo|objetivos|planejamento|planejamentos|guardar|economizar)\b/.test(text)) {
+    return {
+      from: "bot",
+      text: "Suas **metas** ficam em **Planejamentos**, no dashboard. Quer abrir agora?",
+      opcoes: [
+        { label: "Abrir dashboard", to: "/dashboard", resposta: "Abrindo o **Dashboard**." },
+        { label: "Agora não", resposta: "Tudo bem! Me chame quando quiser." },
+      ],
+    };
+  }
+  if (/\b(estrategia|estrategias|dica|dicas|crescer|crescimento|melhorar|lucro|lucrar)\b/.test(text)) {
+    const resumo = financeiro.pronto
+      ? financeiro.saidas > financeiro.entradas
+        ? "As saídas estão acima das entradas, então vale **revisar as despesas** antes de tudo."
+        : "As entradas estão acima das saídas, um bom momento para **separar uma parte nas metas**."
+      : "Ainda estou carregando seus números.";
+    return {
+      from: "bot",
+      text: `${resumo}\n\n**Ideias rápidas:**\n- Ofereça **planos mensais** para clientes que voltam todo mês.\n- Use a **fila online** para preencher horários vazios.\n- Combine serviços em **combos** com preço fechado.`,
+      opcoes: [
+        { label: "Ver assinantes", to: "/assinantes", resposta: "Abrindo **Assinantes**." },
+        { label: "Ver ganhos", enviar: "Ganhos de hoje" },
+        { label: "Ver estoque", enviar: "Estoque" },
+      ],
+    };
+  }
+  if (/\b(oi|ola|bom dia|boa tarde|boa noite|e ai)\b/.test(text)) {
+    return { from: "bot", text: "Olá! Escolha um assunto nas sugestões abaixo ou escreva sua pergunta." };
   }
   return {
     from: "bot",
