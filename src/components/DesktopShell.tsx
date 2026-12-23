@@ -1,5 +1,5 @@
 import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
-import { ClientOnly, Link, useRouterState } from "@tanstack/react-router";
+import { ClientOnly, Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, CalendarDays, Clock3, Crown, Menu, PanelRightClose, PanelRightOpen, Scissors, Users, X } from "lucide-react";
 import wakoImg from "@/assets/wako.png";
 import { useFinanceiro } from "@/hooks/use-financeiro";
@@ -16,7 +16,8 @@ import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { DesktopDashboard } from "@/components/DesktopDashboard";
-import { getBotReply, navigation, NotificationBell, type ChatMessage } from "@/components/AppShell";
+import { getBotReply, navigation, NotificationBell, type ChatMessage, type OpcaoChat } from "@/components/AppShell";
+import { ChatWako } from "@/components/WakoChat";
 import { MenuNotificationDot } from "@/components/MenuNotifications";
 import { WakoAlerts } from "@/components/WakoAlerts";
 import { WakoAcenando } from "@/components/WakoAcenando";
@@ -81,7 +82,7 @@ function Perfil({ financeiro, compacto = false }: { financeiro: ReturnType<typeo
   );
 }
 
-function ChatWako({ messages, onSend }: { messages: ChatMessage[]; onSend: (t: string) => void }) {
+function ChatWakoAntigo({ messages, onSend }: { messages: ChatMessage[]; onSend: (t: string) => void }) {
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-border bg-card shadow-soft" aria-label="Chat do Wako">
       <div className="bg-gradient-brand flex items-center gap-3 px-4 py-3 text-primary-foreground">
@@ -301,6 +302,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
   const largo = useMidia("(min-width: 1024px)");
   const path = useRouterState({ select: (s) => s.location.pathname });
   const dashboard = path === "/dashboard";
+    const navigate = useNavigate();
   const [menuAberto, setMenuAberto] = useState(false);
   useEffect(() => setMenuAberto(false), [path]);
   const [avisoNovo, setAvisoNovo] = useState(0);
@@ -313,6 +315,15 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
     const enviar = (valor: string) => {
       const text = valor.trim();
       if (text) setMessages((prev) => [...prev, { from: "user", text }, getBotReply(text, financeiro, agenda)]);
+    };
+        const escolher = (o: OpcaoChat) => {
+      if (o.enviar) { enviar(o.enviar); return; }
+      const resposta: ChatMessage[] = o.resposta ? [{ from: "bot", text: o.resposta }] : [];
+      setMessages((prev) => [...prev, { from: "user", text: o.label }, ...resposta]);
+      if (o.to) {
+        void navigate({ to: o.to });
+        if (!largo) setChatAberto(false);
+      }
     };
     const menu = (expandido: boolean) => <>
       {expandido ? <Link to="/dashboard" onClick={() => setMenuAberto(false)} className="desktop-logo"><Scissors size={24} className="shrink-0" /><span className="text-sm font-semibold">Black Studio</span></Link> : <Button variant="ghost" aria-label="Expandir menu" onClick={() => setMenuAberto(true)} className="desktop-logo"><Menu size={22} /></Button>}
@@ -348,9 +359,9 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
       {showChat && <div className="desktop-wako-anchor">
                 <Button variant="ghost" aria-label={chatAberto ? "Fechar chat do Wako" : "Abrir chat do Wako"} aria-expanded={chatAberto} onClick={() => setChatAberto((v) => !v)} className="desktop-wako-trigger"><WakoAcenando sinal={messages.length + avisoNovo} /></Button>
                 <WakoAlerts financeiro={financeiro} aberto={chatAberto} onOpen={() => setChatAberto((v) => !v)} onNovoAviso={() => setAvisoNovo((n) => n + 1)} />
-        {largo && chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} /></div>}
+                {largo && chatAberto && <div className="desktop-chat-panel"><Button variant="ghost" size="icon" aria-label="Fechar chat" className="desktop-chat-close" onClick={() => setChatAberto(false)}><X size={17} /></Button><ChatWako messages={messages} onSend={enviar} onOpcao={escolher} /></div>}
       </div>}
-      {showChat && !largo && <Dialog open={chatAberto} onOpenChange={setChatAberto}><DialogContent className="desktop-chat-sheet"><DialogTitle className="sr-only">Chat do Wako</DialogTitle><DialogDescription className="sr-only">Assistente pessoal</DialogDescription><ChatWako messages={messages} onSend={enviar} /></DialogContent></Dialog>}
+            {showChat && !largo && <Dialog open={chatAberto} onOpenChange={setChatAberto}><DialogContent className="desktop-chat-sheet"><DialogTitle className="sr-only">Chat do Wako</DialogTitle><DialogDescription className="sr-only">Assistente pessoal</DialogDescription><ChatWako messages={messages} onSend={enviar} onOpcao={escolher} /></DialogContent></Dialog>}
       {!dashboard && lancAberto && <><Button variant="ghost" aria-label="Fechar painel de lançamentos" className="desktop-panel-scrim" onClick={alternarLanc} /><div className="desktop-ledger-panel desktop-glass" aria-label="Lançamentos"><div className="flex justify-end"><Button variant="ghost" size="icon" aria-label="Fechar lançamentos" onClick={alternarLanc}><X size={18} /></Button></div><Lancamentos financeiro={financeiro} /></div></>}
     </div>;
   }} />;
