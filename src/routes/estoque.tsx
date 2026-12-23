@@ -46,7 +46,10 @@ function Estoque() {
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [erroAcao, setErroAcao] = useState<string | null>(null);
 
-  const atualizar = () => queryClient.invalidateQueries({ queryKey: CHAVE_ESTOQUE });
+  const atualizar = () => {
+    window.dispatchEvent(new Event("avisos-menu:atualizar"));
+    return queryClient.invalidateQueries({ queryKey: CHAVE_ESTOQUE });
+  };
   const emAlerta = itens.filter(estoqueBaixo).length;
 
   const executar = async (id: string, acao: () => Promise<void>) => {
