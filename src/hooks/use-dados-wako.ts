@@ -21,7 +21,7 @@ async function contasEmAberto() {
       .from("contas")
       .select("amount,due_date")
       .eq("user_id", sessao.user.id)
-      .eq("status", "pendente")
+      .neq("status", "paga")
       .order("id")
       .range(inicio, inicio + 499);
     if (erroContas) throw new Error("Contas indisponíveis");
@@ -42,7 +42,7 @@ async function contasEmAberto() {
 export function useDadosWako(): DadosWako {
   const { itens } = usePlanejamentos();
   const { assinantes, pendentes, pronto, erro } = useAssinantes();
-  const contas = useQuery({ queryKey: ["wako-contas-abertas"], queryFn: contasEmAberto, refetchInterval: 60000, staleTime: 0 });
+    const contas = useQuery({ queryKey: ["wako-chat-contas"], queryFn: contasEmAberto, refetchInterval: 300000, staleTime: 0 });
   return {
     contas: contas.isSuccess ? contas.data : undefined,
     assinantes: pronto && !erro ? { ativos: assinantes.length, totalMensal: resumoAssinantes(assinantes).totalMensal, pendentes: pendentes.length } : undefined,
