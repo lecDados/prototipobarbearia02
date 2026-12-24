@@ -764,7 +764,7 @@
   --sidebar-green-light: #F4F7C9;
   --sidebar-green-dark: #A4B45A;
   --sidebar-lilac: #DCC7E1;
-  --sidebar-text: #30351F;
+  --sidebar-text: #E8EAE5;
   --sidebar-white: #FFFFFF;
 
   display: flex;
@@ -773,23 +773,18 @@
 
   background:
   radial-gradient(
-    ellipse at 5% 15%,
-    rgb(85 94 48 / 35%) 0%,
-    transparent 48%
-  ),
-  radial-gradient(
-    ellipse at 100% 85%,
-    rgb(75 58 82 / 30%) 0%,
-    transparent 55%
+    ellipse at 10% 0%,
+    rgb(255 255 255 / 3%) 0%,
+    transparent 45%
   ),
   linear-gradient(
-    155deg,
-    #202419 0%,
-    #171D12 55%,
-    #11160F 100%
+    145deg,
+    #111311 0%,
+    #0B0D0C 55%,
+    #080A09 100%
   );
 
-  border-right: 1px solid rgb(164 180 90 / 35%);
+  border-right: 1px solid rgb(255 255 255 / 7%);
 
   color: var(--sidebar-text);
 
