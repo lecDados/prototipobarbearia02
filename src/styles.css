@@ -539,57 +539,215 @@
   --color-desktop-rim: var(--desktop-rim);
 }
 :root {
-  --desktop-canvas: oklch(0.2 0 0);
+  --desktop-canvas: #151C08;
+
   --desktop-glass: oklch(1 0 0 / 5%);
   --desktop-glass-raised: oklch(1 0 0 / 9%);
   --desktop-rim: oklch(1 0 0 / 16%);
   --desktop-rim-top: oklch(0.88 0.035 274 / 42%);
-  --desktop-lime: #E8ED99;
-  --desktop-lavender: #CFD6F0;
+
+  /* Identidade visual */
+  --desktop-lime: #E8EF93;
+  --desktop-lavender: #DCC7E1;
+
   --desktop-text: oklch(0.96 0.004 106);
   --desktop-muted: oklch(0.72 0 0);
+
   --desktop-window: oklch(0.22 0 0 / 64%);
   --desktop-dialog: oklch(0.24 0 0 / 96%);
-  --desktop-lime-haze: oklch(0.925 0.103 111 / 7%);
-  --desktop-lavender-haze: oklch(0.88 0.037 274 / 6%);
+
+  --desktop-lime-haze: oklch(0.925 0.103 111 / 15%);
+  --desktop-lavender-haze: oklch(0.88 0.037 310 / 13%);
 }
 @media all {
   .desktop-workspace {
-    --primary: var(--desktop-lime);
-    --primary-foreground: var(--desktop-canvas);
-    --foreground: var(--desktop-text);
-    --muted-foreground: var(--desktop-muted);
-    --card: var(--desktop-glass);
-    --secondary: var(--desktop-glass-raised);
-    --border: var(--desktop-rim);
-    --input: var(--desktop-rim);
-    --glass: var(--desktop-glass);
-    --glass-strong: var(--desktop-dialog);
-    --surface-dark: var(--desktop-glass);
-    --surface-dark-foreground: var(--desktop-text);
-    --surface-dark-muted: var(--desktop-muted);
-    --surface-dark-border: var(--desktop-rim);
-    --brand-card-foreground: var(--desktop-text);
-    --brand-card-muted: var(--desktop-muted);
-    --brand-edge: var(--desktop-rim);
-    --brand-chip: var(--desktop-glass-raised);
-    --pro: var(--desktop-glass);
-    --pro-foreground: var(--desktop-text);
-    --pro-border: var(--desktop-rim);
-    --success: var(--desktop-lime);
-    --success-foreground: var(--desktop-canvas);
-    --stat-blue-foreground: var(--desktop-text);
-    --stat-blue-muted: var(--desktop-muted);
-    --stat-blue-border: var(--desktop-rim);
-    --shadow-soft: none;
-    --shadow-glow: none;
-    position: relative;
-    height: 100dvh;
-    padding: 22px;
-    background: radial-gradient(ellipse at 72% 10%, var(--desktop-lime-haze), transparent 48%), radial-gradient(ellipse at 95% 70%, var(--desktop-lavender-haze), transparent 55%), var(--desktop-canvas);
-    color: var(--desktop-text);
-    letter-spacing: 0;
+  --primary: var(--desktop-lime);
+  --primary-foreground: var(--desktop-canvas);
+  --foreground: var(--desktop-text);
+  --muted-foreground: var(--desktop-muted);
+
+  --card: var(--desktop-glass);
+  --secondary: var(--desktop-glass-raised);
+  --border: var(--desktop-rim);
+  --input: var(--desktop-rim);
+
+  --glass: var(--desktop-glass);
+  --glass-strong: var(--desktop-dialog);
+
+  --surface-dark: var(--desktop-glass);
+  --surface-dark-foreground: var(--desktop-text);
+  --surface-dark-muted: var(--desktop-muted);
+  --surface-dark-border: var(--desktop-rim);
+
+  --brand-card-foreground: var(--desktop-text);
+  --brand-card-muted: var(--desktop-muted);
+  --brand-edge: var(--desktop-rim);
+  --brand-chip: var(--desktop-glass-raised);
+
+  --pro: var(--desktop-glass);
+  --pro-foreground: var(--desktop-text);
+  --pro-border: var(--desktop-rim);
+
+  --success: var(--desktop-lime);
+  --success-foreground: var(--desktop-canvas);
+
+  --stat-blue-foreground: var(--desktop-text);
+  --stat-blue-muted: var(--desktop-muted);
+  --stat-blue-border: var(--desktop-rim);
+
+  --shadow-soft: none;
+  --shadow-glow: none;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  height: 100dvh;
+  padding: 22px;
+
+  background-color: #151C08;
+
+  background-image:
+    radial-gradient(
+      ellipse 75% 90% at -5% 50%,
+      rgba(232, 239, 147, 0.28) 0%,
+      rgba(232, 239, 147, 0.12) 35%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 65% 75% at 105% 5%,
+      rgba(220, 199, 225, 0.23) 0%,
+      rgba(220, 199, 225, 0.08) 42%,
+      transparent 75%
+    ),
+    radial-gradient(
+      ellipse 70% 65% at 75% 110%,
+      rgba(232, 239, 147, 0.18) 0%,
+      transparent 70%
+    ),
+    linear-gradient(
+      135deg,
+      #151C08 0%,
+      #242D13 48%,
+      #171B12 100%
+    );
+
+  color: var(--desktop-text);
+  letter-spacing: 0;
+}
+  /* =========================================
+   BACKGROUND ORGÂNICO — IDENTIDADE DO MASCOTE
+   ========================================= */
+
+.desktop-workspace::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 18% 45%,
+      rgba(232, 239, 147, 0.42) 0%,
+      rgba(232, 239, 147, 0.16) 22%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 85% 25%,
+      rgba(220, 199, 225, 0.30) 0%,
+      rgba(220, 199, 225, 0.10) 28%,
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 65% 90%,
+      rgba(232, 239, 147, 0.20) 0%,
+      transparent 45%
+    );
+
+  filter: blur(65px);
+
+  animation: desktop-background-float 18s ease-in-out infinite alternate;
+}
+
+/* Feixes de luz e textura halftone */
+
+.desktop-workspace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background-image:
+    repeating-radial-gradient(
+      circle at center,
+      rgba(232, 239, 147, 0.25) 0px,
+      rgba(232, 239, 147, 0.25) 1px,
+      transparent 1.5px,
+      transparent 9px
+    ),
+    linear-gradient(
+      125deg,
+      transparent 15%,
+      rgba(232, 239, 147, 0.09) 32%,
+      transparent 48%
+    ),
+    linear-gradient(
+      55deg,
+      transparent 55%,
+      rgba(220, 199, 225, 0.08) 70%,
+      transparent 88%
+    );
+
+  background-size:
+    220px 220px,
+    100% 100%,
+    100% 100%;
+
+  background-position:
+    -100px 10%,
+    center,
+    center;
+
+  background-repeat:
+    repeat,
+    no-repeat,
+    no-repeat;
+
+  opacity: 0.48;
+
+  mask-image: linear-gradient(
+    90deg,
+    black 0%,
+    transparent 48%,
+    black 100%
+  );
+}
+
+/* Movimento lento da iluminação */
+
+@keyframes desktop-background-float {
+  0% {
+    transform: translate(-2%, -1%) scale(1);
   }
+
+  50% {
+    transform: translate(2%, 2%) scale(1.06);
+  }
+
+  100% {
+    transform: translate(-1%, 3%) scale(1.02);
+  }
+}
+
+/* Acessibilidade */
+
+@media (prefers-reduced-motion: reduce) {
+  .desktop-workspace::before {
+    animation: none;
+  }
+}
   .desktop-window { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: 100%; overflow: hidden; border: 1px solid var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 28px; background: var(--desktop-window); backdrop-filter: blur(20px); }
   
 /* =========================================
@@ -873,4 +1031,8 @@ body:has(.desktop-workspace) [role="dialog"] > button:last-child { top: 8px; rig
 @keyframes wako-balao-onda {
   0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.4); }
   100% { box-shadow: 0 0 0 18px rgba(255, 255, 255, 0); }
+}
+.desktop-window {
+  position: relative;
+  z-index: 1;
 }
