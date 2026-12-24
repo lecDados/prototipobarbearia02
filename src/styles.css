@@ -771,7 +771,7 @@
   min-height: 0;
   flex-direction: column;
 
-  background:
+ background:
   radial-gradient(
     ellipse at 10% 0%,
     rgb(255 255 255 / 3%) 0%,
@@ -783,7 +783,6 @@
     #0B0D0C 55%,
     #080A09 100%
   );
-
   border-right: 1px solid rgb(255 255 255 / 7%);
 
   color: var(--sidebar-text);
