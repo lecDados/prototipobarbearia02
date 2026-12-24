@@ -591,17 +591,105 @@
     letter-spacing: 0;
   }
   .desktop-window { display: grid; grid-template-columns: 220px minmax(0, 1fr); height: 100%; overflow: hidden; border: 1px solid var(--desktop-rim); border-top-color: var(--desktop-rim-top); border-radius: 28px; background: var(--desktop-window); backdrop-filter: blur(20px); }
-  .desktop-sidebar {
+  
+/* =========================================
+   SIDEBAR — IDENTIDADE VERDE ABACATE
+   ========================================= */
+
+.desktop-sidebar {
+  --sidebar-dark: #151C08;
+  --sidebar-olive: #4C621A;
+  --sidebar-green: #A4C639;
+  --sidebar-light: #D8EB8A;
+  --sidebar-white: #F5F9DC;
+
   display: flex;
   min-height: 0;
   flex-direction: column;
-  border-right: 1px solid #D5DE82;
+
   background: linear-gradient(
-    180deg,
-    #E8ED99 0%,
-    #DCE58A 100%
+    160deg,
+    #D8EB8A 0%,
+    #C4DE70 45%,
+    #A4C639 100%
   );
+
+  border-right: 1px solid #A4C639;
+
+  color: var(--sidebar-dark);
+
+  font-family:
+    "Helvetica Neue",
+    Helvetica,
+    Arial,
+    sans-serif;
 }
+
+/* Logotipo */
+.desktop-sidebar .desktop-logo {
+  color: var(--sidebar-dark);
+  border-bottom: 1px solid rgb(21 28 8 / 15%);
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 600;
+}
+
+/* Navegação */
+.desktop-sidebar .desktop-navigation {
+  gap: 8px;
+}
+
+/* Itens do menu */
+.desktop-sidebar .desktop-nav-item {
+  color: var(--sidebar-dark);
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+
+  transition: all 180ms ease;
+}
+
+/* Ícones */
+.desktop-sidebar .desktop-nav-item svg {
+  color: var(--sidebar-olive);
+}
+
+/* Mouse sobre o menu */
+.desktop-sidebar .desktop-nav-item:hover {
+  background: rgb(245 249 220 / 45%);
+  border-color: rgb(76 98 26 / 20%);
+  color: var(--sidebar-dark);
+}
+
+/* Menu selecionado */
+.desktop-sidebar .desktop-nav-item.desktop-nav-active {
+  background: var(--sidebar-olive);
+  border-color: var(--sidebar-olive);
+  color: var(--sidebar-white);
+
+  font-weight: 600;
+  box-shadow: 0 3px 10px rgb(21 28 8 / 15%);
+}
+
+/* Ícone do menu selecionado */
+.desktop-sidebar .desktop-nav-item.desktop-nav-active svg {
+  color: var(--sidebar-white);
+}
+
+/* Hover no menu selecionado */
+.desktop-sidebar .desktop-nav-item.desktop-nav-active:hover {
+  background: #3D5014;
+  color: var(--sidebar-white);
+}
+
+/* Foco pelo teclado */
+.desktop-sidebar .desktop-nav-item:focus-visible {
+  outline: 2px solid var(--sidebar-dark);
+  outline-offset: 2px;
+}
+
   .desktop-logo { display: flex; height: 74px; flex-shrink: 0; align-items: center; gap: 12px; padding: 0 25px; border-bottom: 1px solid var(--desktop-rim); }
   .desktop-navigation { display: flex; min-height: 0; flex-direction: column; gap: 7px; overflow-y: auto; padding: 24px 16px; }
   .desktop-nav-item { display: flex; min-height: 40px; flex-shrink: 0; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid transparent; border-radius: 12px; color: var(--desktop-muted); font-size: 13px; transition: background 160ms, color 160ms; }
