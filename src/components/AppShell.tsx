@@ -337,13 +337,22 @@ export type OpcaoChat = {
 };
 export type ChatMessage = { from: "user" | "bot"; text: string; pro?: boolean; opcoes?: OpcaoChat[] };
 
+// Dados reais do sistema que o Wako usa nas respostas (cada campo fica vazio enquanto carrega).
+export type DadosWako = {
+  contas?: { abertas: number; valor: number; vencidas: number; valorVencidas: number };
+  assinantes?: { ativos: number; totalMensal: number; pendentes: number };
+  metas?: { nome: string; meta: number; guardado: number }[];
+};
+
 const normalize = (text: string) =>
   text
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 
-export function getBotReply(input: string, financeiro: ReturnType<typeof useFinanceiro>, agenda?: ReturnType<typeof useDashboard>): ChatMessage {
+const plural = (n: number, singular: string, plural: string) => (n === 1 ? singular : plural);
+
+export function getBotReply(input: string, financeiro: ReturnType<typeof useFinanceiro>, agenda?: ReturnType<typeof useDashboard>, dados?: DadosWako): ChatMessage {
   const text = normalize(input);
   const asksForAction =
     /\b(cadastr|cri|adicion|inclu|inser|registr|apag|exclu|remov|alter|edit|atualiz|marc|agendar|agende|lanc)\w*/.test(
@@ -372,7 +381,8 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
   if (/\b(estoque|produto|produtos|insumo|insumos|baixo|acabando)\b/.test(text)) {
     return {
       from: "bot",
-      text: "O estoque tem **6 produtos cadastrados**. Os itens em nível crítico são **lâminas descartáveis (3 un.)** e **óleo para barba (6 un.)**.",
+      text: "O **estoque** ainda não tem dados reais cadastrados no sistema, então não consigo informar quantidades.",
+      opcoes: [{ label: "Abrir estoque", to: "/estoque", resposta: "Abrindo **Estoque**." }],
     };
   }
   if (
@@ -392,9 +402,15 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
     };
   }
   if (/\b(conta|contas|pagar|pagamento|pagamentos|boleto|boletos|funcionario|funcionarios|barbeiro|barbeiros|vale|vales)\b/.test(text)) {
+    const c = dados?.contas;
+    const situacao = !c
+      ? "Ainda estou carregando suas contas."
+      : c.abertas === 0
+        ? "Você não tem contas em aberto."
+        : `Você tem **${c.abertas} ${plural(c.abertas, "conta em aberto", "contas em aberto")}**, somando **${formatBRL(c.valor)}**${c.vencidas > 0 ? `, sendo **${c.vencidas} ${plural(c.vencidas, "vencida", "vencidas")}** (${formatBRL(c.valorVencidas)})` : ""}.`;
     return {
       from: "bot",
-      text: "Você quer **pagar um barbeiro**?",
+      text: `${situacao}\n\nVocê quer **pagar um barbeiro**?`,
       opcoes: [
         { label: "Sim", to: "/contas", resposta: "Certo! Abrindo **Contas** para você pagar o funcionário." },
         { label: "Ver contas a pagar", to: "/contas", resposta: "Abrindo **Contas**." },
@@ -403,9 +419,13 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
     };
   }
   if (/\b(assinante|assinantes|assinatura|assinaturas|plano|planos|mensalidade|mensalidades)\b/.test(text)) {
+    const a = dados?.assinantes;
+    const situacao = !a
+      ? "Ainda estou carregando os assinantes."
+      : `Você tem **${a.ativos} ${plural(a.ativos, "assinante ativo", "assinantes ativos")}**, somando **${formatBRL(a.totalMensal)}** por mês${a.pendentes > 0 ? ` e **${a.pendentes} ${plural(a.pendentes, "pedido aguardando", "pedidos aguardando")}** confirmação` : ""}.`;
     return {
       from: "bot",
-      text: "Quer abrir a lista de **assinantes** ou ajustar os **planos mensais** que o cliente vê na fila?",
+      text: `${situacao}\n\nQuer abrir a lista de **assinantes** ou ajustar os **planos mensais** que o cliente vê na fila?`,
       opcoes: [
         { label: "Ver assinantes", to: "/assinantes", resposta: "Abrindo **Assinantes**." },
         { label: "Editar planos", to: "/personalizar", resposta: "Abrindo **Personalizar**." },
@@ -414,9 +434,17 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
     };
   }
   if (/\b(meta|metas|objetivo|objetivos|planejamento|planejamentos|guardar|economizar)\b/.test(text)) {
+    const metas = dados?.metas ?? [];
+    const situacao =
+      metas.length === 0
+        ? "Você ainda não criou nenhuma meta."
+        : metas
+            .slice(0, 5)
+            .map((m) => `- **${m.nome}**: ${formatBRL(m.guardado)} de ${formatBRL(m.meta)}${m.meta > 0 ? ` (${Math.min(100, Math.round((m.guardado / m.meta) * 100))}%)` : ""}`)
+            .join("\n");
     return {
       from: "bot",
-      text: "Suas **metas** ficam em **Planejamentos**, no dashboard. Quer abrir agora?",
+      text: `${situacao}\n\nSuas **metas** ficam em **Planejamentos**, no dashboard. Quer abrir agora?`,
       opcoes: [
         { label: "Abrir dashboard", to: "/dashboard", resposta: "Abrindo o **Dashboard**." },
         { label: "Agora não", resposta: "Tudo bem! Me chame quando quiser." },
@@ -424,18 +452,29 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
     };
   }
   if (/\b(estrategia|estrategias|dica|dicas|crescer|crescimento|melhorar|lucro|lucrar)\b/.test(text)) {
-    const resumo = financeiro.pronto
-      ? financeiro.saidas > financeiro.entradas
-        ? "As saídas estão acima das entradas, então vale **revisar as despesas** antes de tudo."
-        : "As entradas estão acima das saídas, um bom momento para **separar uma parte nas metas**."
-      : "Ainda estou carregando seus números.";
+    const pontos: string[] = [];
+    if (financeiro.pronto) {
+      pontos.push(
+        financeiro.saidas > financeiro.entradas
+          ? `As saídas (${formatBRL(financeiro.saidas)}) estão acima das entradas (${formatBRL(financeiro.entradas)}). Vale **revisar as despesas**.`
+          : `As entradas (${formatBRL(financeiro.entradas)}) estão acima das saídas (${formatBRL(financeiro.saidas)}), uma sobra de **${formatBRL(financeiro.entradas - financeiro.saidas)}**.`,
+      );
+    }
+    const c = dados?.contas;
+    if (c && c.vencidas > 0) pontos.push(`Há **${c.vencidas} ${plural(c.vencidas, "conta vencida", "contas vencidas")}** (${formatBRL(c.valorVencidas)}). Priorize o pagamento.`);
+    else if (c && c.abertas > 0) pontos.push(`Há **${c.abertas} ${plural(c.abertas, "conta em aberto", "contas em aberto")}** (${formatBRL(c.valor)}), nenhuma vencida.`);
+    const a = dados?.assinantes;
+    if (a) pontos.push(a.ativos > 0 ? `Os **${a.ativos} ${plural(a.ativos, "assinante", "assinantes")}** garantem **${formatBRL(a.totalMensal)}** por mês de receita recorrente.` : "Você ainda não tem assinantes ativos. Os planos mensais ajudam a garantir receita recorrente.");
+    const metas = dados?.metas ?? [];
+    const meta = metas.reduce((t, m) => t + m.meta, 0);
+    if (meta > 0) pontos.push(`Suas metas somam ${formatBRL(meta)} e você já guardou **${formatBRL(metas.reduce((t, m) => t + m.guardado, 0))}**.`);
     return {
       from: "bot",
-      text: `${resumo}\n\n**Ideias rápidas:**\n- Ofereça **planos mensais** para clientes que voltam todo mês.\n- Use a **fila online** para preencher horários vazios.\n- Combine serviços em **combos** com preço fechado.`,
+      text: pontos.length ? `Com base nos seus dados:\n\n${pontos.map((p) => `- ${p}`).join("\n")}` : "Ainda não tenho dados suficientes para sugerir estratégias.",
       opcoes: [
+        { label: "Ver contas", to: "/contas", resposta: "Abrindo **Contas**." },
         { label: "Ver assinantes", to: "/assinantes", resposta: "Abrindo **Assinantes**." },
         { label: "Ver ganhos", enviar: "Ganhos de hoje" },
-        { label: "Ver estoque", enviar: "Estoque" },
       ],
     };
   }
@@ -444,7 +483,7 @@ export function getBotReply(input: string, financeiro: ReturnType<typeof useFina
   }
   return {
     from: "bot",
-    text: "Posso consultar **métricas, ganhos, perdas, estoque e agenda**. Pergunte, por exemplo: “Como está o estoque?” ou “Qual é o faturamento de hoje?”.",
+    text: "Posso consultar **ganhos, perdas, contas, assinantes, metas e agenda**. Pergunte, por exemplo: “Quanto tenho de contas em aberto?” ou “Qual é o faturamento de hoje?”.",
   };
 }
 
