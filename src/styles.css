@@ -595,11 +595,11 @@
   display: flex;
   min-height: 0;
   flex-direction: column;
-  border-right: 1px solid color-mix(in oklab, var(--desktop-lime) 25%, transparent);
+  border-right: 1px solid #D5DE82;
   background: linear-gradient(
     180deg,
-    color-mix(in oklab, var(--desktop-lime) 19%, var(--desktop-canvas)),
-    color-mix(in oklab, var(--desktop-lime) 10%, var(--desktop-canvas))
+    #E8ED99 0%,
+    #DCE58A 100%
   );
 }
   .desktop-logo { display: flex; height: 74px; flex-shrink: 0; align-items: center; gap: 12px; padding: 0 25px; border-bottom: 1px solid var(--desktop-rim); }
