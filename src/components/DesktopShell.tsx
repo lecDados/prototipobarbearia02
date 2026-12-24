@@ -18,6 +18,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { DesktopDashboard } from "@/components/DesktopDashboard";
 import { getBotReply, navigation, NotificationBell, type ChatMessage, type OpcaoChat } from "@/components/AppShell";
 import { ChatWako } from "@/components/WakoChat";
+import { useDadosWako } from "@/hooks/use-dados-wako";
 import { MenuNotificationDot } from "@/components/MenuNotifications";
 import { WakoAlerts } from "@/components/WakoAlerts";
 import { WakoAcenando } from "@/components/WakoAcenando";
@@ -303,6 +304,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
   const path = useRouterState({ select: (s) => s.location.pathname });
   const dashboard = path === "/dashboard";
     const navigate = useNavigate();
+    const dadosWako = useDadosWako();
   const [menuAberto, setMenuAberto] = useState(false);
   useEffect(() => setMenuAberto(false), [path]);
   const [avisoNovo, setAvisoNovo] = useState(0);
@@ -314,7 +316,7 @@ function GlassDesktopShell({ children, showChat }: { children: ReactNode; showCh
   return <ComAgenda render={(agenda) => {
     const enviar = (valor: string) => {
       const text = valor.trim();
-      if (text) setMessages((prev) => [...prev, { from: "user", text }, getBotReply(text, financeiro, agenda)]);
+           if (text) setMessages((prev) => [...prev, { from: "user", text }, getBotReply(text, financeiro, agenda, dadosWako)]);
     };
         const escolher = (o: OpcaoChat) => {
       if (o.enviar) { enviar(o.enviar); return; }
