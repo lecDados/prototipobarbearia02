@@ -772,22 +772,22 @@
   flex-direction: column;
 
   background:
-    radial-gradient(
-      ellipse at 5% 15%,
-      rgb(244 247 201 / 85%) 0%,
-      transparent 48%
-    ),
-    radial-gradient(
-      ellipse at 100% 85%,
-      rgb(220 199 225 / 55%) 0%,
-      transparent 55%
-    ),
-    linear-gradient(
-      155deg,
-      #F4F7C9 0%,
-      #E8EF93 55%,
-      #DCE7A0 100%
-    );
+  radial-gradient(
+    ellipse at 5% 15%,
+    rgb(85 94 48 / 35%) 0%,
+    transparent 48%
+  ),
+  radial-gradient(
+    ellipse at 100% 85%,
+    rgb(75 58 82 / 30%) 0%,
+    transparent 55%
+  ),
+  linear-gradient(
+    155deg,
+    #202419 0%,
+    #171D12 55%,
+    #11160F 100%
+  );
 
   border-right: 1px solid rgb(164 180 90 / 35%);
 
