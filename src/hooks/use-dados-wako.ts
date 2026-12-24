@@ -2,11 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAssinantes } from "@/hooks/use-assinantes";
 import { resumoAssinantes } from "@/lib/assinantes";
+import { useEstoque } from "@/lib/estoque";
+import { estoqueBaixo } from "@/lib/estoque-regras";
 import { diaSaoPaulo } from "@/lib/fila-horarios";
 import { usePlanejamentos } from "@/lib/planejamentos";
 import type { DadosWako } from "@/components/AppShell";
 
-// Dados reais que o Wako usa para responder: contas em aberto, assinantes e metas.
+// Dados reais que o Wako usa para responder: contas em aberto, assinantes, metas e estoque.
 async function contasEmAberto() {
   const { data: sessao, error } = await supabase.auth.getUser();
   if (error || !sessao.user) throw new Error("Sessão indisponível");
@@ -42,8 +44,15 @@ async function contasEmAberto() {
 export function useDadosWako(): DadosWako {
   const { itens } = usePlanejamentos();
   const { assinantes, pendentes, pronto, erro } = useAssinantes();
-    const contas = useQuery({ queryKey: ["wako-chat-contas"], queryFn: contasEmAberto, refetchInterval: 300000, staleTime: 0 });
+  const contas = useQuery({ queryKey: ["wako-chat-contas"], queryFn: contasEmAberto, refetchInterval: 300000, staleTime: 0 });
+  const estoque = useEstoque();
   return {
+    estoque: estoque.isSuccess
+      ? {
+          produtos: estoque.data.length,
+          baixos: estoque.data.filter((i) => estoqueBaixo(i)).sort((a, b) => a.quantidade - b.quantidade).map((i) => ({ nome: i.nome, quantidade: i.quantidade, minimo: i.minimo })),
+        }
+      : undefined,
     contas: contas.isSuccess ? contas.data : undefined,
     assinantes: pronto && !erro ? { ativos: assinantes.length, totalMensal: resumoAssinantes(assinantes).totalMensal, pendentes: pendentes.length } : undefined,
     metas: itens.map((p) => ({ nome: p.nome, meta: p.meta, guardado: p.guardado })),
