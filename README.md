@@ -58,7 +58,7 @@ Protótipo de um sistema web para barbearias: fila online para os clientes e um 
 - [Supabase](https://supabase.com) (banco de dados e autenticação)
 - [Drizzle](https://orm.drizzle.team) (migrações)
 - Recharts e Vitest
-- Criado com apoio do [Lovable](https://lovable.dev)
+- Criado com apoio do [Lovable](https://lovable.dev) e [Claude](https://claude.ai)
 
 ## 🚀 Como rodar
 
