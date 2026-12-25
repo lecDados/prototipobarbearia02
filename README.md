@@ -1,30 +1,116 @@
-# Prototipobarbearia01
+# 💈 Wako — Gestão para barbearias
 
-crie um sistema de gestão para barbearia, deve ser um sistema limpo visualmente, organizado e com cores interativa. a tela inicial deve ser limpa saldando o usuário: Hello, Vanio Black! lembrando a stetyca do iPhone quando é iniciado, com cores parecidas.
+Protótipo de um sistema web para barbearias: fila online para os clientes e um painel para o barbeiro cuidar de atendimentos, equipe, estoque e finanças.
 
-no parte superior esquerda da tela, um menu com designer meio transparente simbolizando uma gota d'agua, ao abri tera: Dashboard, catalogo de serviços, carteira, funcionários, contas, estoque.
+> **Objetivo do projeto:** o cliente corta o cabelo na sua vez, no horário certo.
 
-mantenha um designer moderno, estilo macOS. cores vibrantes que se mistura como degradar, com tons de rosa, roxo azul, etc.. fontes limpas..
+## ✨ Funcionalidades
 
-This project was built with [Lovable](https://lovable.dev).
+**Para o cliente (link público da fila)**
+- Entrada na fila com nome e celular, sem criar conta
+- Posição na fila e tempo estimado de espera
+- Escolha de serviço e reserva opcional de horário
+- Avisos no celular (Web Push)
+- Combos, planos mensais, promoções e anúncios
 
-**Live app**: https://prototipobarbearia01.lovable.app
+**Para o barbeiro (painel com login)**
+- Dashboard com fila, assinantes, agendamentos e planejamentos
+- Gestão da fila: adicionar, atender e concluir
+- Catálogo de serviços vinculado aos itens de estoque
+- Estoque com alerta de quantidade mínima
+- Funcionários, comissões, vales e pagamentos
+- Contas a pagar
+- Assinantes e planos
+- Personalização da página pública
+- Wako, o assistente com avisos de estoque, contas, metas e gastos
 
-## Build with Lovable
+## 📸 Telas
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/912421f2-4853-4855-b57d-339e7b299dae).
+### Dashboard
+![Dashboard](screenshots/Dashboar.JPG)
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+### Fila online (painel do barbeiro)
+![Fila online](screenshots/Fila%20online.JPG)
 
-## Development
+### Estoque
+![Cadastro de produto no estoque](screenshots/Estoque.JPG)
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+### Pagamento de funcionários
+![Pagamento de funcionários](screenshots/Pagamentos.JPG)
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+### Personalização
+![Personalização de planos e promoções](screenshots/Personalizar.JPG)
+
+### Visão do cliente no celular
+
+<p align="center">
+  <img src="screenshots/fila1.jpeg" alt="Posição na fila e combos" width="30%">
+  <img src="screenshots/fila3.jpeg" alt="Planos mensais" width="30%">
+  <img src="screenshots/fila2.jpeg" alt="Promoções e ordem da fila" width="30%">
+</p>
+
+## 🛠️ Tecnologias
+
+- [React 19](https://react.dev) e TypeScript
+- [TanStack Start](https://tanstack.com/start), Router e Query
+- [Vite](https://vite.dev)
+- [Tailwind CSS 4](https://tailwindcss.com), Radix UI e Lucide
+- [Supabase](https://supabase.com) (banco de dados e autenticação)
+- [Drizzle](https://orm.drizzle.team) (migrações)
+- Recharts e Vitest
+- Criado com apoio do [Lovable](https://lovable.dev)
+
+## 🚀 Como rodar
+
+Requisitos: Node.js 22.12 ou superior e npm.
+
+```bash
+git clone https://github.com/lecDados/prototipobarbearia02.git
+cd prototipobarbearia02
+npm install
 npm run dev
 ```
+
+O terminal mostra o endereço local do sistema.
+
+### Variáveis de ambiente
+
+| Variável | Uso |
+| --- | --- |
+| `VITE_SUPABASE_URL` e `SUPABASE_URL` | Endereço do projeto Supabase |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_PUBLISHABLE_KEY` | Chave pública do Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Operações no servidor (secreta) |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Notificações Web Push |
+
+⚠️ O arquivo `.env` é versionado neste repositório. **Não coloque chaves secretas nele.**
+
+> **Banco de dados:** as migrações em `drizzle/` não criam todas as tabelas do sistema. Para usar um projeto Supabase novo, é preciso recriar o restante do esquema.
+
+## 📜 Scripts
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | Ambiente de desenvolvimento |
+| `npm run build` | Versão de produção |
+| `npm run preview` | Visualiza a versão de produção |
+| `npm run lint` | Verifica o código |
+| `npm run format` | Formata o código |
+| `npx vitest run` | Executa os testes |
+
+## 📁 Estrutura
+
+```
+src/
+├── routes/        # páginas
+├── components/    # componentes da interface
+├── hooks/         # hooks de dados
+├── lib/           # regras de negócio e testes
+└── integrations/  # Supabase e Lovable
+drizzle/           # migrações
+public/            # service worker, manifest e ícones
+screenshots/       # imagens deste README
+```
+
+## 🚧 Status
+
+Protótipo em desenvolvimento. As pendências estão no [roadmap](roadmap.md).
