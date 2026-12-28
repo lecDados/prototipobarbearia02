@@ -26,5 +26,5 @@ export function MenuNotificationDot({ path }: { path: string }) {
   const { avisos } = useNotifications();
   // Ponto real: aparece com novidade e some ao abrir a seção.
   if (avisos[path] !== true) return null;
-  return <span role="status" aria-label="Notificações pendentes" className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-notification ring-2 ring-background" />;
+    return <span role="status" aria-label="Notificações pendentes" className="menu-dot" />;
 }
