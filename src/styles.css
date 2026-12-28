@@ -1076,4 +1076,5 @@ body:has(.desktop-workspace) [role="dialog"] > button:last-child { top: 8px; rig
 }
 @media (prefers-reduced-motion: reduce) {
   .menu-dot::after { display: none; }
+  
 }
